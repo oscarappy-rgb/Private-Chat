@@ -707,8 +707,15 @@ function comingSoonModal(title){
   openModal(`<h3>${title}</h3><p style="font-size:14px;color:#555;font-weight:700;text-align:center;margin-bottom:12px">🚀 Coming Soon</p><div class="row"><button class="btnPrimary" id="csOk">OK</button></div>`);
   $('#csOk').onclick=closeModal;
 }
-$('#videoCallBtn').addEventListener('click', ()=>comingSoonModal('Video Call'));
-$('#audioCallBtn').addEventListener('click', ()=>comingSoonModal('Audio Call'));
+/* Apna call.html ka asli link yahan paste karein */
+const VIDEO_CALL_PAGE_LINK = "PASTE_YOUR_CALL_PAGE_LINK_HERE";
+
+$('#videoCallBtn').addEventListener('click', ()=>{
+  window.open(https://oscarappy-rgb.github.io/Call/ + '?type=video', '_blank');
+});
+$('#audioCallBtn').addEventListener('click', ()=>{
+  window.open(VIDEO_CALL_PAGE_LINK + '?type=audio', '_blank');
+});
 
 /* ---------------- CLOUDINARY + COMPRESSION ---------------- */
 function compressImage(file){
