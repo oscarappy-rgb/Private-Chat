@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Hum Do - Video Call</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+:root{--blue:#2962FF;--blue-dark:#1746C9;--blue-light:#5B86E5;--bg:#EEF3FF;--white:#fff;--text:#17222f;--muted:#7c8aa0;--danger:#e74c3c;--green:#2ecc71;}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Montserrat',sans-serif;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);overflow:hidden;overscroll-behavior:none}
+#app{width:100%;height:100dvh;display:flex;flex-direction:column;background:var(--white);padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.hidden{display:none !important}
+button{cursor:pointer;border:none;font-family:inherit;touch-action:manipulation;transition:.15s transform}
+button:active{transform:scale(.93)}
+.screen{animation:fadeSlide .3s ease}
+@keyframes fadeSlide{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pop{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
+
+#noLogin{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:30px;text-align:center;background:var(--bg)}
+#noLogin i{font-size:46px;color:var(--blue)}
+#noLogin p{font-weight:700;color:var(--text)}
+
+#mainWrap{flex:1;display:flex;flex-direction:column;overflow:hidden}
+#topHeader{position:sticky;top:0;z-index:30;background:linear-gradient(135deg,var(--blue-dark),var(--blue));color:#fff;padding:16px 18px 20px;box-shadow:0 4px 16px #0002}
+#topHeader:after{content:"";display:block;height:1px;background:#ffffff22;margin-top:12px}
+#topHeader .headerRow{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{display:flex;align-items:center;gap:8px;font-size:28px;font-weight:900;letter-spacing:-.5px}.headerActions{display:flex;align-items:center;gap:8px}.notifyBtn{width:42px;height:42px;border-radius:50%;background:#ffffff18;color:#fff;display:flex;align-items:center;justify-content:center;font-size:19px;position:relative}.notifyBadge{position:absolute;right:2px;top:1px;min-width:15px;height:15px;padding:0 4px;border-radius:10px;background:#e53935;color:#fff;font-size:9px;font-weight:900;display:none;align-items:center;justify-content:center;border:2px solid var(--blue)}
+#topHeader .sub{font-size:12px;opacity:.85;font-weight:700;margin-top:3px}.partnerInfo{flex:1;min-width:0}.profileCallBtn{width:44px;height:44px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-size:17px;box-shadow:0 6px 14px #2962ff35}.partnerCard .st{color:#17222f}.partnerCard .st.online{color:#17222f}.partnerCard .st.offline{color:#e53935}.partnerCard .st .dotOnline.off{background:#111;box-shadow:0 0 0 4px #11111112}.presenceSheet{position:fixed;inset:0;background:#0007;z-index:85;display:flex;align-items:flex-start;justify-content:flex-end;padding:76px 12px 12px}.presenceBox{width:min(360px,calc(100vw - 24px));background:#fff;border-radius:20px;padding:16px;box-shadow:0 12px 35px #0004;animation:pop .2s ease}.presenceHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.presenceHead b{font-size:15px;color:var(--blue-dark)}.presenceClose{width:34px;height:34px;border-radius:50%;background:#eef1fa;color:var(--blue-dark)}.presenceItem{display:flex;align-items:center;gap:11px;padding:11px 4px;border-bottom:1px solid #eef1f7}.presenceItem:last-child{border-bottom:0}.presenceDot{width:9px;height:9px;border-radius:50%;flex:0 0 auto}.presenceDot.online{background:var(--green);box-shadow:0 0 0 4px #2ecc7118}.presenceDot.offline{background:#111;box-shadow:0 0 0 4px #11111112}.presenceName{flex:1;font-size:12.5px;font-weight:800;color:#17222f}.presenceTime{font-size:10.5px;font-weight:800;color:#e53935;text-align:right}.presenceTime.online{color:#17222f}
+#tabContent{flex:1;overflow-y:auto;background:#fbfcff;scroll-behavior:smooth;-webkit-overflow-scrolling:touch}
+#homeTab{padding:0 18px 24px}
+.homeTopFixed{position:sticky;top:0;z-index:20;background:#fbfcff;padding:14px 0 8px}
+.homeRecent{padding-top:8px}
+
+/* HOME */
+.homePad{padding:18px}
+.partnerCard{display:flex;align-items:center;gap:14px;background:#fff;border:1px solid #e9edfa;border-radius:18px;padding:14px 15px;box-shadow:0 5px 18px #1d3b7a12;margin-bottom:10px}
+.partnerCard img{width:58px;height:58px;border-radius:50%;object-fit:cover;border:2px solid var(--blue)}
+.partnerCard b{font-size:15px;display:block}
+.partnerCard .st{font-size:12px;color:var(--muted);font-weight:700;display:flex;align-items:center;gap:5px;margin-top:3px}
+.dotOnline{width:8px;height:8px;border-radius:50%;background:#ccc}
+.dotOnline.on{background:var(--green);box-shadow:0 0 0 4px #18b76a18}.dotOnline.off{background:#e53935;box-shadow:0 0 0 4px #e5393518}
+.sectionTitle{font-size:12px;font-weight:800;color:var(--blue-dark);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;display:flex;justify-content:space-between}
+.sectionTitle a{color:var(--blue);font-weight:700;text-decoration:none;font-size:11.5px}
+.callRow{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #e8ecf7;border-radius:16px;padding:12px;margin-bottom:10px;box-shadow:0 3px 12px #1b2a4a0a;cursor:pointer}.callRow:active{transform:scale(.99);background:#f8faff}
+.callRow img{width:40px;height:40px;border-radius:50%;object-fit:cover}
+.callRow .txt{flex:1;font-size:12.5px;font-weight:700}
+.callRow .txt b{font-size:13.5px;display:block}
+.callRow .dir{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:4px}
+.callRow .dir.missed{color:var(--danger)}
+.callRow .meta{font-size:10px;color:var(--muted);text-align:right;font-weight:700;line-height:1.45}.callRow .route{font-size:11px;color:var(--text);font-weight:800;margin:2px 0}.callRow .duration{display:inline-flex;align-items:center;gap:4px;color:var(--blue-dark);font-size:10.5px;font-weight:900}.callRow .dir{margin-top:2px}.callRow .dir.incoming{color:#16a05d}.callRow .dir.outgoing{color:var(--blue)}
+
+/* TABBAR */
+#tabbar{display:flex;border-top:1px solid #e8eaf2;background:#fff;position:sticky;bottom:0;z-index:35;box-shadow:0 -5px 18px #0000000b;flex-shrink:0}
+.tabbtn{flex:1;padding:11px;text-align:center;font-size:11px;font-weight:800;color:var(--muted);cursor:pointer;touch-action:manipulation;position:relative;z-index:36}.tabbtn:active{transform:scale(.97)}
+.tabbtn i{display:block;font-size:17px;margin-bottom:2px}
+.tabbtn.active{color:var(--blue-dark)}
+
+/* HISTORY */
+.filterRow{display:flex;gap:8px;padding:14px 18px 8px;overflow-x:auto;position:sticky;top:0;z-index:20;background:#fbfcff}
+.filterChip{flex:0 0 auto;padding:7px 16px;border-radius:20px;background:#eef1fa;color:var(--text);font-weight:800;font-size:12px}
+.filterChip.active{background:var(--blue);color:#fff;box-shadow:0 5px 12px #2962ff35}
+
+/* PROFILE */
+.profileHead{display:flex;flex-direction:column;align-items:center;padding:26px 18px;gap:10px}
+.profileHead img{width:92px;height:92px;border-radius:50%;object-fit:cover;border:3px solid var(--blue)}
+.profileHead b{font-size:17px}
+.profileStats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:0 18px 24px}.profileStat{background:#fff;border:1px solid #e9edf7;border-radius:16px;padding:15px;box-shadow:0 4px 14px #182b4a0b}.profileStat .num{font-size:21px;font-weight:900;color:var(--blue-dark)}.profileStat .lbl{font-size:10.5px;color:var(--muted);font-weight:800;margin-top:4px}.profileStat.wide{grid-column:1/-1}.profileStat.wide .num{font-size:24px}.statRow{display:flex;gap:10px;padding:0 18px 18px}
+.statCard{flex:1;background:#fff;border:1px solid #eef1fa;border-radius:14px;padding:14px;text-align:center;box-shadow:0 1px 4px #0000000a}
+.statCard .num{font-size:21px;font-weight:900;color:var(--blue-dark)}
+.statCard .lbl{font-size:10.5px;color:var(--muted);font-weight:700}
+
+/* CALL DETAILS */
+#detailsScreen{position:fixed;inset:0;background:#fff;z-index:65;display:flex;flex-direction:column}
+.detailsHeader{display:flex;align-items:center;gap:12px;padding:16px;background:linear-gradient(135deg,var(--blue-dark),var(--blue));color:#fff}
+.detailsAvatarWrap{display:flex;flex-direction:column;align-items:center;padding:26px;gap:8px}
+.detailsAvatarWrap img{width:90px;height:90px;border-radius:50%;object-fit:cover;border:3px solid var(--blue)}
+.detailRow{display:flex;align-items:center;gap:14px;padding:14px 20px;border-bottom:1px solid #f2f2f2;font-size:13.5px;font-weight:700}
+.detailRow i{width:22px;color:var(--blue)}
+
+/* RINGING / CALLING */
+#ringScreen,#callingScreen{position:fixed;inset:0;background:linear-gradient(160deg,var(--blue-dark),var(--blue));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;z-index:60;color:#fff}
+.ringAvatarWrap{width:148px;height:148px;border-radius:50%;padding:5px;background:conic-gradient(#fff,#ffffff55,#fff);animation:spin 3s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ringAvatar{width:100%;height:100%;border-radius:50%;object-fit:cover;border:3px solid var(--blue-dark)}
+.ringName{font-size:22px;font-weight:800}
+.ringSub{font-size:13px;font-weight:700;opacity:.9}
+.ringBtnsRow{display:flex;gap:40px;margin-top:14px}
+.ringBtn{width:62px;height:62px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;color:#fff;box-shadow:0 6px 16px #0004}
+.ringBtn.accept{background:var(--green)}
+.ringBtn.decline,.ringBtn.cancel{background:var(--danger)}
+.ringBtnLabel{font-size:11px;font-weight:700;text-align:center;margin-top:6px}
+
+/* IN CALL */
+#callScreen{position:fixed;inset:0;background:#0a0e1a;z-index:70;display:flex;flex-direction:column}
+#remoteVideo{flex:1;width:100%;object-fit:cover;background:#111}
+#localVideo{position:absolute;width:104px;height:140px;border-radius:14px;object-fit:cover;bottom:calc(env(safe-area-inset-bottom,0px) + 100px);right:14px;border:2px solid #fff;box-shadow:0 4px 14px #0006;background:#222;z-index:10}
+#callTopBar{position:absolute;top:env(safe-area-inset-top,0px);left:0;right:0;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;color:#fff;font-weight:700;font-size:13px}
+#callDuration{background:#ffffff22;padding:5px 12px;border-radius:12px;backdrop-filter:blur(4px)}
+#callControls{position:absolute;bottom:env(safe-area-inset-bottom,0px);left:0;right:0;display:flex;justify-content:center;gap:14px;padding:18px 14px}
+.ctrlBtn{width:52px;height:52px;border-radius:50%;background:#ffffff22;color:#fff;font-size:19px;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+.ctrlBtn.end{background:var(--danger)}
+.reactionFloat{position:absolute;bottom:130px;left:50%;transform:translateX(-50%);font-size:68px;animation:floatUp 2s ease forwards;pointer-events:none;z-index:50}
+.reactionWordFloat{position:absolute;bottom:140px;left:50%;transform:translateX(-50%);background:#ffffffef;color:var(--blue-dark);padding:11px 22px;border-radius:30px;font-weight:800;font-size:17px;display:flex;align-items:center;gap:8px;animation:floatUp 2s ease forwards;pointer-events:none;z-index:50;white-space:nowrap}
+@keyframes floatUp{0%{opacity:0;transform:translate(-50%,0) scale(.5)}15%{opacity:1;transform:translate(-50%,-20px) scale(1.15)}80%{opacity:1;transform:translate(-50%,-170px) scale(1)}100%{opacity:0;transform:translate(-50%,-230px) scale(.85)}}
+
+/* Sheets */
+.sheetBg{position:fixed;inset:0;background:#0007;z-index:80;display:flex;align-items:flex-end;animation:fadeSlide .2s}
+.sheetBox{background:#fff;border-radius:22px 22px 0 0;padding:18px;width:100%;max-height:60vh;overflow-y:auto;animation:pop .2s ease}
+.sheetBox h3{font-size:15px;font-weight:800;color:var(--blue-dark);margin-bottom:14px;text-align:center}
+.emojiGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.quickSheetHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.quickSheetHead h3{margin:0;text-align:left}.sheetNextBtn{width:38px;height:38px;border-radius:12px;background:#eef1fa;color:var(--blue-dark);font-size:16px}.quickMsgGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.quickMsgGrid button{padding:12px 9px;border-radius:14px;background:#f3f6ff;color:var(--blue-dark);font-weight:800;font-size:12px;text-align:left}.pageDots{display:flex;justify-content:center;gap:5px;margin-top:13px}.pageDots i{width:6px;height:6px;border-radius:50%;background:#d6dced}.pageDots i.active{background:var(--blue);width:16px;border-radius:8px}
+.emojiGrid button{font-size:30px;background:#f3f6ff;border-radius:14px;padding:10px 0}
+.wordTabs{display:flex;gap:8px;margin-bottom:12px}
+.wordTab{flex:1;padding:8px;border-radius:10px;background:#eef1fa;font-weight:800;font-size:12px;color:var(--text)}
+.wordTab.active{background:var(--blue);color:#fff}
+.wordGrid{display:flex;flex-wrap:wrap;gap:8px}
+.wordGrid button{padding:9px 16px;border-radius:20px;background:#f3f6ff;color:var(--blue-dark);font-weight:800;font-size:13px}
+
+/* CALL ENDED */
+#endedScreen{position:fixed;inset:0;background:linear-gradient(160deg,var(--blue-dark),var(--blue));z-index:75;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#fff}
+#endedScreen img{width:90px;height:90px;border-radius:50%;object-fit:cover;border:3px solid #fff}
+#endedScreen i.big{font-size:40px;color:var(--danger);background:#fff;border-radius:50%;width:70px;height:70px;display:flex;align-items:center;justify-content:center;margin-bottom:6px}
+
+#toast{position:fixed;left:50%;bottom:30px;transform:translate(-50%,20px);background:#222;color:#fff;padding:9px 16px;border-radius:30px;font-size:12.5px;font-weight:700;opacity:0;transition:.3s;z-index:99;max-width:90%;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="noLogin" class="hidden"><i class="fa-solid fa-circle-exclamation"></i><p>Please login first from the main chat app,<br>then come back to this page.</p></div>
+
+  <div id="mainWrap" class="hidden">
+    <div id="topHeader">
+      <div class="headerRow">
+        <div>
+          <div class="brand"><i class="fa-solid fa-video"></i> Hum Do</div>
+          <div class="sub">Video Call</div>
+        </div>
+        <div class="headerActions">
+          <button class="notifyBtn" id="notifyBtn" aria-label="Online offline activity">
+            <i class="fa-solid fa-bell"></i><span class="notifyBadge" id="notifyBadge">!</span>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div id="tabContent">
+      <div id="homeTab">
+        <div class="homeTopFixed">
+          <div class="partnerCard">
+            <img id="homeAvatar" src="">
+            <div class="partnerInfo"><b id="homeName">—</b><div class="st offline" id="homeStatus"><span class="dotOnline off" id="homeDot"></span><span id="homeStatusText">—</span></div></div>
+            <button class="profileCallBtn" id="profileVideoBtn" aria-label="Video call"><i class="fa-solid fa-video"></i></button>
+          </div>
+        </div>
+        <div class="homeRecent">
+          <div class="sectionTitle">Recently · Today <a id="seeAllLink">See All ›</a></div>
+          <div id="recentCallsList"></div>
+        </div>
+      </div>
+      <div id="historyTab" class="hidden">
+        <div class="filterRow">
+          <div class="filterChip active" data-f="all">All</div>
+          <div class="filterChip" data-f="outgoing">Outgoing</div>
+          <div class="filterChip" data-f="incoming">Incoming</div>
+          <div class="filterChip" data-f="missed">Missed</div>
+        </div>
+        <div class="homePad" id="historyList"></div>
+      </div>
+      <div id="profileTab" class="hidden">
+        <div class="profileHead"><img id="profAvatar" src=""><b id="profName">—</b></div>
+        <div class="profileStats">
+          <div class="profileStat"><div class="num" id="statToday">0</div><div class="lbl">Today Calls</div></div>
+          <div class="profileStat"><div class="num" id="statWeek">0</div><div class="lbl">Weekly Calls</div></div>
+          <div class="profileStat"><div class="num" id="statMonth">0</div><div class="lbl">Monthly Calls</div></div>
+          <div class="profileStat"><div class="num" id="statYear">0</div><div class="lbl">Yearly Calls</div></div>
+          <div class="profileStat wide"><div class="num" id="statLongest">0m</div><div class="lbl">Longest Video Call</div></div>
+        </div>
+      </div>
+    </div>
+    <div id="tabbar">
+      <div class="tabbtn active" data-tab="home"><i class="fa-solid fa-house"></i>Home</div>
+      <div class="tabbtn" data-tab="history"><i class="fa-solid fa-clock-rotate-left"></i>History</div>
+      <div class="tabbtn" data-tab="profile"><i class="fa-solid fa-user"></i>Profile</div>
+    </div>
+  </div>
+</div>
+
+<div id="detailsScreen" class="hidden">
+  <div class="detailsHeader"><button id="detailsBack" style="background:none;color:#fff;font-size:18px"><i class="fa-solid fa-arrow-left"></i></button><b>Call Details</b></div>
+  <div class="detailsAvatarWrap"><img id="detAvatar" src=""><b id="detName">—</b></div>
+  <div class="detailRow"><i class="fa-solid fa-video"></i> Video Call</div>
+  <div class="detailRow"><i class="fa-solid fa-calendar"></i> <span id="detDate">—</span></div>
+  <div class="detailRow"><i class="fa-solid fa-clock"></i> <span id="detTime">—</span></div>
+  <div class="detailRow"><i class="fa-solid fa-hourglass-half"></i> Duration: <span id="detDuration">—</span></div>
+  <div class="detailRow"><i class="fa-solid fa-arrow-right-arrow-left"></i> <span id="detDir">—</span></div>
+</div>
+
+<div id="ringScreen" class="hidden">
+  <div class="ringAvatarWrap"><img id="ringAvatar" class="ringAvatar" src=""></div>
+  <div class="ringName" id="ringName">—</div>
+  <div class="ringSub">Incoming Video Call...</div>
+  <div class="ringBtnsRow">
+    <div><button class="ringBtn decline" id="declineBtn"><i class="fa-solid fa-phone-slash"></i></button><div class="ringBtnLabel">Decline</div></div>
+    <div><button class="ringBtn accept" id="acceptBtn"><i class="fa-solid fa-video"></i></button><div class="ringBtnLabel">Accept</div></div>
+  </div>
+</div>
+<div id="callingScreen" class="hidden">
+  <div class="ringAvatarWrap"><img id="callingAvatar" class="ringAvatar" src=""></div>
+  <div class="ringName" id="callingName">—</div>
+  <div class="ringSub" id="callingSub">Calling...</div>
+  <div class="ringBtnsRow"><div><button class="ringBtn cancel" id="cancelCallBtn"><i class="fa-solid fa-phone-slash"></i></button><div class="ringBtnLabel">Cancel</div></div></div>
+</div>
+
+<div id="callScreen" class="hidden">
+  <video id="remoteVideo" autoplay playsinline></video>
+  <video id="localVideo" autoplay playsinline muted></video>
+  <div id="callTopBar"><span id="callPeerName"></span><span id="callDuration">00:00</span></div>
+  <div id="reactionLayer"></div>
+  <div id="callControls">
+    <button class="ctrlBtn" id="switchCamBtn"><i class="fa-solid fa-camera-rotate"></i></button>
+    <button class="ctrlBtn" id="emojiReactBtn"><i class="fa-regular fa-face-smile"></i></button>
+    <button class="ctrlBtn" id="heartReactBtn"><i class="fa-solid fa-heart"></i></button>
+    <button class="ctrlBtn end" id="endCallBtn"><i class="fa-solid fa-phone-slash"></i></button>
+  </div>
+</div>
+
+<div id="endedScreen" class="hidden">
+  <i class="fa-solid fa-phone-slash big"></i>
+  <img id="endedAvatar" src=""><b id="endedName" style="font-size:18px"></b>
+  <div style="font-weight:700;opacity:.9" id="endedDuration">Call ended</div>
+</div>
+
+<div id="emojiSheet" class="hidden"></div>
+<div id="heartSheet" class="hidden"></div>
+<div id="presenceSheet" class="hidden">
+  <div class="presenceSheet" id="presenceBackdrop">
+    <div class="presenceBox">
+      <div class="presenceHead"><b>Online / Offline Activity</b><button class="presenceClose" id="presenceClose"><i class="fa-solid fa-xmark"></i></button></div>
+      <div id="presenceList"></div>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script type="module">
+const fb = {};
+async function loadFirebaseSDK(){
+  const [appMod, authMod, dbMod] = await Promise.all([
+    import("https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js"),
+    import("https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js"),
+    import("https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js")
+  ]);
+  Object.assign(fb, appMod, authMod, dbMod);
+}
+const $=(s,r=document)=>r.querySelector(s);
+let toastTimer;
+function toast(m,ms=2600){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),ms)}
+function escapeHtml(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function fmtDateTime(t){const d=new Date(t||Date.now());return d.toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}
+function fmtTimeOnly(t){const d=new Date(t||Date.now());return d.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}
+function msToMin(ms){
+  if(!ms || ms < 0) return '0s';
+
+  const totalSeconds = Math.floor(ms / 1000);
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+
+  if(hours > 0){
+    return hours + 'h ' + minutes + 'm ' + seconds + 's';
+  }
+
+  if(minutes > 0){
+    return minutes + 'm ' + seconds + 's';
+  }
+
+  return seconds + 's';
+}
+const firebaseConfig = {
+  apiKey: "AIzaSyAffk-L0SpON5THS5gGhMWbb7PN4BJP_3w",
+  authDomain: "chat-app-d5542.firebaseapp.com",
+  projectId: "chat-app-d5542",
+  storageBucket: "chat-app-d5542.firebasestorage.app",
+  messagingSenderId: "317843036718",
+  appId: "1:317843036718:web:9213f833650f2ed6df5dbf"
+};
+const DB_URLS=[
+  "https://chat-app-d5542-default-rtdb.firebaseio.com",
+  "https://chat-app-d5542-default-rtdb.asia-southeast1.firebasedatabase.app",
+  "https://chat-app-d5542-default-rtdb.europe-west1.firebasedatabase.app"
+];
+const ICE_SERVERS={iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]};
+const EMOJIS=['😂','❤️','😍','👍','😮','😢','🎉','🔥','😘','👏','🤗','😎','😊','🥰','😉','😔','😡','🙏','🙌','💯','✨','🌹','🥳','🤝'];
+const QUICK_MESSAGES=['Hello','Kaise ho','Ok','Theek hu','Nai','Khana kha lo','Hanji','Mai kaam kar raha hu','Happy Birthday','Happy Diwali','Happy Holi','Happy Lohri','Thank You','No','Good','Good Morning','Good Night','Happy Anniversary','Buggu','Kuch bola aapne','Download','Send karo','WhatsApp dekho','Chat dekho','Bas karo','Ki hoya','Tusi Gusse ho','Sorry','Welcome','Please','I love you','I kiss you','I miss you','Love you too','Kahan ho','Kya kar rahe ho','Call karo','Baad mein baat karte hain','Abhi busy hu','Jaldi aao','Theek hai','Achha','Haan','Nahi chahiye','Ruko','Sun rahe ho','Good Luck','Take Care'];
+const EMOJI_PAGE_SIZE=6, MESSAGE_PAGE_SIZE=6;
+let emojiPage=0, messagePage=0;
+
+let app=null, auth=null, db=null, myId=null, otherId=null, users={}, presenceAll={}, callHistory={};
+let pc=null, localStream=null, callActive=false, durationTimer=null, callStart=null, currentHistoryId=null, usingFrontCam=true;
+let unsubOfferCand=null, unsubAnswerCand=null, unsubReactions=null;
+
+myId = localStorage.getItem('hd_active_mobile') || null;
+
+function pickDb(){
+ return new Promise(resolve=>{
+  let cached=null; try{cached=localStorage.getItem("dburl")}catch(e){}
+  const urls=cached?[cached,...DB_URLS.filter(u=>u!==cached)]:DB_URLS;
+  let done=false;
+  urls.forEach(u=>{
+   try{ const dbi=fb.getDatabase(app,u); fb.onValue(fb.ref(dbi,".info/connected"), sn=>{ if(sn.val() && !done){ done=true; try{localStorage.setItem("dburl",u)}catch(e){} resolve(dbi); } }); }catch(e){ console.warn(e); }
+  });
+  setTimeout(()=>{ if(!done) resolve(fb.getDatabase(app)); },4000);
+ });
+}
+
+function show(id){
+  ['noLogin','mainWrap'].forEach(s=>{
+    const el=$('#'+s);
+    if(el) el.classList.toggle('hidden', s!==id);
+  });
+}
+
+async function initPresence(){
+  if(!db || !myId) return;
+  try{
+    const pRef=fb.ref(db,'presence/'+myId);
+    const connectedRef=fb.ref(db,'.info/connected');
+    fb.onValue(connectedRef, sn=>{
+      if(sn.val()===true){
+        fb.onDisconnect(pRef).set({online:false,lastSeen:fb.serverTimestamp()});
+        fb.set(pRef,{online:true,lastSeen:fb.serverTimestamp()});
+      }
+    });
+  }catch(e){ console.warn('presence',e); }
+}
+
+function presenceState(uid){
+  const p=presenceAll[uid];
+  const online=!!(p&&p.online);
+  return {online,lastSeen:p&&p.lastSeen?p.lastSeen:null};
+}
+
+function renderPresencePopup(){
+  const box=$('#presenceList'); if(!box) return;
+  const ids=[myId,otherId].filter(Boolean);
+  box.innerHTML='';
+  ids.forEach(uid=>{
+    const isMe=uid===myId, u=users[uid]||{}, p=presenceState(uid);
+    const name=isMe?'You':(u.name||uid);
+    const item=document.createElement('div'); item.className='presenceItem';
+    const dot=document.createElement('span'); dot.className='presenceDot '+(p.online?'online':'offline');
+    const nm=document.createElement('span'); nm.className='presenceName'; nm.textContent=name;
+    const tm=document.createElement('span'); tm.className='presenceTime '+(p.online?'online':'');
+    tm.textContent=p.online?'Online':(p.lastSeen?'Last offline · '+fmtDateTime(p.lastSeen):'Last offline · —');
+    item.append(dot,nm,tm); box.appendChild(item);
+  });
+}
+
+function renderHomeStatus(){
+  if(!otherId || !users[otherId]) return;
+  const p=presenceState(otherId);
+  const st=$('#homeStatus');
+  $('#homeDot').classList.toggle('on',p.online);
+  $('#homeDot').classList.toggle('off',!p.online);
+  st.classList.toggle('online',p.online);
+  st.classList.toggle('offline',!p.online);
+  $('#homeStatusText').textContent=p.online?'Online':(p.lastSeen?'Last offline · '+fmtDateTime(p.lastSeen):'Last offline · —');
+}
+
+function openPresence(){
+  renderPresencePopup();
+  $('#presenceSheet').classList.remove('hidden');
+  $('#notifyBadge').style.display='none';
+}
+function closePresence(){ $('#presenceSheet').classList.add('hidden'); }
+$('#notifyBtn').addEventListener('click',openPresence);
+$('#presenceClose').addEventListener('click',closePresence);
+$('#presenceBackdrop').addEventListener('click',e=>{if(e.target.id==='presenceBackdrop')closePresence();});
+
+show(myId ? 'mainWrap' : 'noLogin');
+
+(async function boot(){
+  if(!myId) return;
+  try{
+    await loadFirebaseSDK();
+    app = fb.initializeApp(firebaseConfig);
+    auth = fb.getAuth(app);
+    const [, pickedDb] = await Promise.all([ fb.signInAnonymously(auth).catch(e=>console.warn(e)), pickDb() ]);
+    db = pickedDb;
+    if(!db){ toast('Could not connect — check internet'); return; }
+    await initPresence();
+    fb.onValue(fb.ref(db,'users'), sn=>{ users=sn.val()||{}; otherId=Object.keys(users).find(k=>k!==myId)||null; renderHome(); renderProfile(); renderPresencePopup(); });
+    fb.onValue(fb.ref(db,'presence'), sn=>{ presenceAll=sn.val()||{}; renderHome(); renderPresencePopup(); if(!$('#presenceSheet').classList.contains('hidden')) $('#notifyBadge').style.display='none'; else $('#notifyBadge').style.display='flex'; });
+    fb.onValue(fb.ref(db,'callHistory'), sn=>{ callHistory=sn.val()||{}; renderHome(); renderHistory(); renderProfile(); });
+    fb.onValue(fb.ref(db,'calls/current'), sn=>{ handleCallDoc(sn.val()); });
+  }catch(e){ console.warn(e); toast('Connection failed: '+(e&&e.message?e.message:e)); }
+})();
+
+/* ---------------- TABS ---------------- */
+function switchTab(tab){
+  document.querySelectorAll('.tabbtn').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab));
+  ['home','history','profile'].forEach(id=>$('#'+id+'Tab').classList.toggle('hidden',id!==tab));
+  if(tab==='home') renderHome(); if(tab==='history') renderHistory(); if(tab==='profile') renderProfile();
+}
+document.querySelectorAll('.tabbtn').forEach(t=>{
+  t.addEventListener('click',e=>{ e.preventDefault(); e.stopPropagation(); switchTab(t.dataset.tab); });
+});
+$('#seeAllLink').addEventListener('click',e=>{e.preventDefault();switchTab('history');});
+
+/* ---------------- HOME ---------------- */
+function dayKey(ts){ const d=new Date(Number(ts||0)); return isNaN(d)?'':d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function todayKey(){ return dayKey(Date.now()); }
+function startOfWeek(ts){ const d=new Date(ts); const day=d.getDay(); const diff=day===0?-6:1-day; d.setDate(d.getDate()+diff); d.setHours(0,0,0,0); return d.getTime(); }
+function isThisWeek(ts){ const n=Number(ts||0); return n>=startOfWeek(Date.now()); }
+function isThisMonth(ts){ const d=new Date(Number(ts||0)), n=new Date(); return d.getFullYear()===n.getFullYear()&&d.getMonth()===n.getMonth(); }
+function isThisYear(ts){ const d=new Date(Number(ts||0)); return d.getFullYear()===new Date().getFullYear(); }
+function completedCalls(){ return Object.values(callHistory).filter(c=>(c.callerId===myId||c.calleeId===myId)&&c.status==='completed'); }
+function renderHome(){
+  if(!otherId || !users[otherId]) return;
+  const u=users[otherId];
+  $('#homeAvatar').src=u.photo||''; $('#homeName').textContent=u.name||'—';
+  renderHomeStatus();
+  let list=Object.entries(callHistory).map(([id,c])=>({id,...c})).filter(c=>dayKey(c.start)===todayKey()).sort((a,b)=>(b.start||0)-(a.start||0));
+  const box=$('#recentCallsList'); box.innerHTML='';
+  if(!list.length){ box.innerHTML='<div style="font-size:12px;color:var(--muted);font-weight:700;padding:12px 2px">No calls today</div>'; return; }
+  list.forEach(c=>box.appendChild(buildCallRow(c)));
+}
+function callLabel(c){
+  const outgoing = c.callerId===myId;
+  if(c.status==='missed') return {dir:(outgoing?'No Answer':'Missed Call'), icon:'fa-arrow-down-long', cls:'missed'};
+  if(c.status==='declined') return {dir:(outgoing?'Declined':'Missed Call'), icon:'fa-arrow-down-long', cls:'missed'};
+  return {dir:(outgoing?'Outgoing Video Call':'Incoming Video Call'), icon:(outgoing?'fa-arrow-up-long':'fa-arrow-down-long'), cls:''};
+}
+function buildCallRow(c){
+  const otherUid = c.callerId===myId ? c.calleeId : c.callerId;
+  const u=users[otherUid]||{}; const me=users[myId]||{};
+  const lab=callLabel(c); const incoming=c.calleeId===myId;
+  const row=document.createElement('div'); row.className='callRow';
+  const ownName=me.name||'You', otherName=u.name||otherUid||'—';
+  row.innerHTML=`<img src="${u.photo||''}"><div class="txt"><b class="route">${escapeHtml(ownName)} → ${escapeHtml(otherName)}</b><div class="dir ${incoming?'incoming':'outgoing'}"><i class="fa-solid ${lab.icon}"></i> ${lab.dir}</div><div class="duration"><i class="fa-solid fa-clock"></i> ${c.duration?msToMin(c.duration):'0m'}</div></div><div class="meta">${fmtDateTime(c.start)}</div>`;
+  row.addEventListener('click', ()=>openCallDetails(c));
+  row.addEventListener('pointerup', ()=>row.classList.remove('pressed'));
+  return row;
+}
+
+/* ---------------- HISTORY ---------------- */
+let historyFilter='all';
+document.querySelectorAll('.filterChip').forEach(ch=>ch.addEventListener('click',()=>{
+  document.querySelectorAll('.filterChip').forEach(x=>x.classList.remove('active')); ch.classList.add('active');
+  historyFilter=ch.dataset.f; renderHistory();
+}));
+function renderHistory(){
+  const box=$('#historyList'); box.innerHTML='';
+  let list=Object.entries(callHistory).map(([id,c])=>({id,...c})).sort((a,b)=>(b.start||0)-(a.start||0));
+  list=list.filter(c=>{
+    if(historyFilter==='all') return true;
+    if(historyFilter==='outgoing') return c.callerId===myId;
+    if(historyFilter==='incoming') return c.calleeId===myId;
+    if(historyFilter==='missed') return c.status==='missed'||c.status==='declined';
+    return true;
+  });
+  if(!list.length){ box.innerHTML='<div style="font-size:12px;color:var(--muted);font-weight:700;text-align:center;padding:30px">No calls here</div>'; return; }
+  list.forEach(c=>box.appendChild(buildCallRow(c)));
+}
+function openCallDetails(c){
+  const otherUid = c.callerId===myId ? c.calleeId : c.callerId;
+  const u=users[otherUid]||{};
+  $('#detAvatar').src=u.photo||''; $('#detName').textContent=u.name||otherUid;
+  $('#detDate').textContent=fmtDateTime(c.start);
+  $('#detTime').textContent=fmtTimeOnly(c.start)+(c.end?' – '+fmtTimeOnly(c.end):'');
+  $('#detDuration').textContent=c.duration?msToMin(c.duration):'—';
+  $('#detDir').textContent = callLabel(c).dir;
+  $('#detailsScreen').classList.remove('hidden');
+}
+$('#detailsBack').addEventListener('click', ()=>$('#detailsScreen').classList.add('hidden'));
+
+/* ---------------- PROFILE ---------------- */
+function renderProfile(){
+  const me=users[myId]; if(me){ $('#profAvatar').src=me.photo||''; $('#profName').textContent=me.name||''; }
+  const list=completedCalls();
+  $('#statToday').textContent=list.filter(c=>dayKey(c.start)===todayKey()).length;
+  $('#statWeek').textContent=list.filter(c=>isThisWeek(c.start)).length;
+  $('#statMonth').textContent=list.filter(c=>isThisMonth(c.start)).length;
+  $('#statYear').textContent=list.filter(c=>isThisYear(c.start)).length;
+  const longest=list.reduce((max,c)=>Math.max(max,Number(c.duration||0)),0);
+  $('#statLongest').textContent=longest?msToMin(longest):'0m';
+}
+
+/* ---------------- WebRTC core ---------------- */
+async function getHQMedia(){
+  return await navigator.mediaDevices.getUserMedia({ audio:true, video:{ facingMode: usingFrontCam?'user':'environment', width:{ideal:1280}, height:{ideal:720}, frameRate:{ideal:30} } });
+}
+function boostBitrate(){
+  if(!pc) return;
+  const sender=pc.getSenders().find(s=>s.track&&s.track.kind==='video');
+  if(sender){ const p=sender.getParameters(); if(!p.encodings) p.encodings=[{}]; p.encodings[0].maxBitrate=2500000; sender.setParameters(p).catch(()=>{}); }
+}
+function createPeer(){
+  pc = new RTCPeerConnection(ICE_SERVERS);
+  pc.ontrack = e=>{ $('#remoteVideo').srcObject = e.streams[0]; };
+  pc.onconnectionstatechange = ()=>{ if(pc.connectionState==='failed'){ toast('Call connection failed (network issue)'); endCall(true,'completed'); } };
+  return pc;
+}
+async function startCall(){
+  if(!otherId){ toast('Partner not available'); return; }
+  try{ localStream = await getHQMedia(); }catch(e){ toast('Camera/Mic permission needed'); return; }
+  createPeer();
+  localStream.getTracks().forEach(t=>pc.addTrack(t, localStream));
+  boostBitrate();
+  const offer = await pc.createOffer();
+  await pc.setLocalDescription(offer);
+  const histRef=fb.push(fb.ref(db,'callHistory'));
+  currentHistoryId=histRef.key;
+  await fb.set(histRef, {callerId:myId, calleeId:otherId, start:fb.serverTimestamp(), status:'ringing'});
+  await fb.set(fb.ref(db,'calls/current'), { callerId:myId, calleeId:otherId, status:'ringing', offer:{type:offer.type,sdp:offer.sdp}, historyId:currentHistoryId, createdAt:fb.serverTimestamp() });
+  pc.onicecandidate = e=>{ if(e.candidate) fb.push(fb.ref(db,'calls/current/offerCandidates'), e.candidate.toJSON()); };
+  unsubAnswerCand = fb.onValue(fb.ref(db,'calls/current/answerCandidates'), sn=>{ const val=sn.val()||{}; Object.values(val).forEach(c=>{ try{ pc.addIceCandidate(new RTCIceCandidate(c)); }catch(e){} }); });
+  showCalling(users[otherId]);
+}
+async function acceptCall(callDoc){
+  try{ localStream = await getHQMedia(); }catch(e){ toast('Camera/Mic permission needed'); return; }
+  createPeer();
+  localStream.getTracks().forEach(t=>pc.addTrack(t, localStream));
+  boostBitrate();
+  await pc.setRemoteDescription(new RTCSessionDescription(callDoc.offer));
+  const answer = await pc.createAnswer();
+  await pc.setLocalDescription(answer);
+  pc.onicecandidate = e=>{ if(e.candidate) fb.push(fb.ref(db,'calls/current/answerCandidates'), e.candidate.toJSON()); };
+  unsubOfferCand = fb.onValue(fb.ref(db,'calls/current/offerCandidates'), sn=>{ const val=sn.val()||{}; Object.values(val).forEach(c=>{ try{ pc.addIceCandidate(new RTCIceCandidate(c)); }catch(e){} }); });
+  await fb.update(fb.ref(db,'calls/current'), { status:'accepted', answer:{type:answer.type,sdp:answer.sdp} });
+  if(callDoc.historyId) fb.update(fb.ref(db,'callHistory/'+callDoc.historyId), {status:'ongoing'});
+  enterCallUI(users[otherId]);
+}
+function handleCallDoc(doc){
+  if(!doc){ if(callActive) cleanupUI(); return; }
+  if(doc.status==='ringing' && doc.calleeId===myId && !callActive){ showRinging(doc); return; }
+  if(doc.status==='accepted' && doc.callerId===myId && pc && pc.signalingState!=='stable' && doc.answer){
+    pc.setRemoteDescription(new RTCSessionDescription(doc.answer)).then(()=>{ hideCalling(); enterCallUI(users[otherId]); });
+  }
+  if(doc.status==='declined' && doc.callerId===myId){ toast('Call declined'); if(doc.historyId) fb.update(fb.ref(db,'callHistory/'+doc.historyId), {status:'declined',end:fb.serverTimestamp()}); showEndedBrief(users[otherId]); cleanupUI(); }
+  if(doc.status==='ended'){ if(callActive || !$('#callingScreen').classList.contains('hidden') || !$('#ringScreen').classList.contains('hidden')){ showEndedBrief(users[doc.callerId===myId?doc.calleeId:doc.callerId]); cleanupUI(); } }
+}
+function showRinging(doc){
+  const u=users[doc.callerId]||{};
+  $('#ringAvatar').src=u.photo||''; $('#ringName').textContent=u.name||'—';
+  $('#ringScreen').classList.remove('hidden');
+  $('#acceptBtn').onclick=()=>{ $('#ringScreen').classList.add('hidden'); acceptCall(doc); };
+  $('#declineBtn').onclick=()=>{ $('#ringScreen').classList.add('hidden'); fb.update(fb.ref(db,'calls/current'), {status:'declined'}); };
+}
+function showCalling(u){
+  $('#callingAvatar').src=(u&&u.photo)||''; $('#callingName').textContent=(u&&u.name)||'—'; $('#callingSub').textContent='Calling...';
+  $('#callingScreen').classList.remove('hidden');
+  $('#cancelCallBtn').onclick=()=>{
+    if(currentHistoryId) fb.update(fb.ref(db,'callHistory/'+currentHistoryId), {status:'missed', end:fb.serverTimestamp()});
+    fb.remove(fb.ref(db,'calls/current')); cleanupUI(); $('#callingScreen').classList.add('hidden');
+  };
+}
+function hideCalling(){ $('#callingScreen').classList.add('hidden'); }
+
+function enterCallUI(u){
+  callActive=true;
+  $('#ringScreen').classList.add('hidden'); $('#callingScreen').classList.add('hidden');
+  $('#callScreen').classList.remove('hidden');
+  $('#callPeerName').textContent=(u&&u.name)||'';
+  $('#localVideo').srcObject=localStream;
+  callStart=Date.now();
+  durationTimer=setInterval(()=>{
+    const s=Math.floor((Date.now()-callStart)/1000);
+    $('#callDuration').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+  },1000);
+  unsubReactions = fb.onChildAdded(fb.ref(db,'calls/current/reactions'), sn=>{ playReaction(sn.val()); });
+}
+function cleanupUI(){
+  callActive=false;
+  $('#callScreen').classList.add('hidden');
+  if(durationTimer){ clearInterval(durationTimer); durationTimer=null; }
+  $('#callDuration').textContent='00:00';
+  if(pc){ try{pc.close()}catch(e){} pc=null; }
+  if(localStream){ localStream.getTracks().forEach(t=>t.stop()); localStream=null; }
+  if(unsubOfferCand){ unsubOfferCand(); unsubOfferCand=null; }
+  if(unsubAnswerCand){ unsubAnswerCand(); unsubAnswerCand=null; }
+  if(unsubReactions){ unsubReactions(); unsubReactions=null; }
+  $('#reactionLayer').innerHTML='';
+  currentHistoryId=null;
+}
+function endCall(removeDoc, finalStatus){
+  const dur = callStart ? Date.now()-callStart : 0;
+  if(currentHistoryId){ fb.update(fb.ref(db,'callHistory/'+currentHistoryId), {status:finalStatus||'completed', end:fb.serverTimestamp(), duration:dur}); }
+  if(removeDoc){ fb.update(fb.ref(db,'calls/current'), {status:'ended'}).then(()=>setTimeout(()=>fb.remove(fb.ref(db,'calls/current')),600)); }
+  showEndedBrief(users[otherId], dur);
+  cleanupUI();
+}
+function showEndedBrief(u, dur){
+  $('#endedAvatar').src=(u&&u.photo)||''; $('#endedName').textContent=(u&&u.name)||'';
+  $('#endedDuration').textContent = dur ? 'Call ended · '+msToMin(dur) : 'Call ended';
+  $('#endedScreen').classList.remove('hidden');
+  setTimeout(()=>$('#endedScreen').classList.add('hidden'), 1800);
+}
+
+$('#profileVideoBtn').addEventListener('click', startCall);
+$('#endCallBtn').addEventListener('click', ()=>endCall(true,'completed'));
+$('#switchCamBtn').addEventListener('click', async ()=>{
+  if(!localStream || !pc) return;
+  usingFrontCam=!usingFrontCam;
+  try{
+    const newStream = await navigator.mediaDevices.getUserMedia({ video:{ facingMode: usingFrontCam?'user':'environment', width:{ideal:1280}, height:{ideal:720} }, audio:false });
+    const newTrack = newStream.getVideoTracks()[0];
+    const sender = pc.getSenders().find(s=>s.track && s.track.kind==='video');
+    if(sender) await sender.replaceTrack(newTrack);
+    const oldTrack = localStream.getVideoTracks()[0];
+    localStream.removeTrack(oldTrack); oldTrack.stop();
+    localStream.addTrack(newTrack);
+    $('#localVideo').srcObject=localStream;
+  }catch(e){ toast('Could not switch camera'); }
+});
+
+/* ---------------- REACTIONS (emoji + heart words) ---------------- */
+function playReaction(r){
+  if(!r) return;
+  const layer=$('#reactionLayer');
+  const el=document.createElement('div');
+  if(r.type==='emoji'){ el.className='reactionFloat'; el.textContent=r.value; }
+  else { el.className='reactionWordFloat'; el.innerHTML='<i class="fa-solid fa-comment-dots" style="color:var(--blue)"></i> '+escapeHtml(r.value); }
+  layer.appendChild(el);
+  setTimeout(()=>el.remove(), 2000);
+}
+function sendReaction(type,value){ if(db) fb.push(fb.ref(db,'calls/current/reactions'), {type,value,from:myId}); }
+function buildPickerSheet(kind){
+  const sheet=kind==='emoji'?$('#emojiSheet'):$('#heartSheet');
+  const items=kind==='emoji'?EMOJIS:QUICK_MESSAGES; const size=kind==='emoji'?EMOJI_PAGE_SIZE:MESSAGE_PAGE_SIZE;
+  let page=kind==='emoji'?emojiPage:messagePage; const pages=Math.ceil(items.length/size);
+  const render=()=>{
+    const from=page*size, visible=items.slice(from,from+size);
+    const title=kind==='emoji'?'Send Emoji':'Quick Messages';
+    const grid=kind==='emoji'?`<div class="emojiGrid">${visible.map(e=>`<button data-e="${e}">${e}</button>`).join('')}</div>`:`<div class="quickMsgGrid">${visible.map(w=>`<button data-w="${w}">${w}</button>`).join('')}</div>`;
+    sheet.innerHTML=`<div class="sheetBg"><div class="sheetBox"><div class="quickSheetHead"><h3>${title}</h3><button class="sheetNextBtn" aria-label="Next page"><i class="fa-solid fa-chevron-right"></i></button></div>${grid}<div class="pageDots">${Array.from({length:pages},(_,i)=>`<i class="${i===page?'active':''}"></i>`).join('')}</div></div></div>`;
+    sheet.classList.remove('hidden');
+    sheet.querySelector('.sheetNextBtn').addEventListener('click',()=>{ page=(page+1)%pages; if(kind==='emoji') emojiPage=page; else messagePage=page; render(); });
+    if(kind==='emoji') sheet.querySelectorAll('[data-e]').forEach(b=>b.addEventListener('click',()=>{sendReaction('emoji',b.dataset.e);sheet.classList.add('hidden');}));
+    else sheet.querySelectorAll('[data-w]').forEach(b=>b.addEventListener('click',()=>{sendReaction('message',b.dataset.w);sheet.classList.add('hidden');}));
+    sheet.querySelector('.sheetBg').addEventListener('click',e=>{if(e.target.classList.contains('sheetBg'))sheet.classList.add('hidden');});
+  };
+  render();
+}
+$('#emojiReactBtn').addEventListener('click',()=>buildPickerSheet('emoji'));
+$('#heartReactBtn').addEventListener('click',()=>buildPickerSheet('message'));
+
+window.addEventListener('beforeunload', ()=>{ if(callActive) endCall(true,'completed'); });
+
+/* ---------------- APP TEXT/SELECTION LOCK ---------------- */
+['contextmenu','selectstart','dragstart','copy','cut'].forEach(ev=>document.addEventListener(ev,e=>{ if(!['INPUT','TEXTAREA'].includes(e.target.tagName)) e.preventDefault(); },{passive:false}));
+document.addEventListener('selectionchange',()=>{ const s=window.getSelection(); if(s&&!s.isCollapsed) s.removeAllRanges(); });
+document.addEventListener('touchstart',e=>{ if(e.target.closest('button,.tabbtn,.callRow')) return; },{passive:true});
+
+setInterval(()=>{ renderHome(); renderProfile(); },30000);
+</script>
+</body>
+</html>
