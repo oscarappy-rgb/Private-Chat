@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Hum Do - Audio Call</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+:root{--blue:#2457df;--blue2:#2f68ff;--blue3:#1746c9;--ink:#142033;--muted:#7c899b;--soft:#eef4ff;--green:#1fa774;--red:#e84646;--white:#fff;--line:#e5ebf3;--shadow:0 10px 30px rgba(25,58,120,.10)}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Montserrat,sans-serif;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#eef3fa;color:var(--ink)}
+button{font:inherit;border:0;background:none;cursor:pointer}
+.app{height:100dvh;max-width:520px;margin:auto;background:#f8fbff;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.header{height:178px;flex:none;background:linear-gradient(145deg,#214fd3,#2d68f6);color:#fff;padding:18px 32px 0;position:relative;box-shadow:0 8px 25px rgba(28,78,204,.20);z-index:5}
+.brandRow{display:flex;align-items:center;gap:10px;margin-top:4px}.brandIcon{font-size:34px}.brand{font-size:40px;line-height:1;font-weight:900;letter-spacing:-1.8px}.pageTitle{font-size:20px;font-weight:800;margin-top:13px}.headerLine{height:2px;background:rgba(255,255,255,.13);position:absolute;left:32px;right:32px;bottom:36px}
+.bell{position:absolute;right:32px;top:37px;width:58px;height:58px;border-radius:50%;background:rgba(255,255,255,.10);color:#fff;font-size:25px}.badge{position:absolute;right:17px;top:24px;width:18px;height:18px;border-radius:50%;background:#ff4b45;border:2px solid #2b61ed;font-size:9px;display:none;place-items:center;font-weight:900}.badge.show{display:grid}
+.headerStatus{position:absolute;left:32px;right:32px;bottom:11px;font-size:10px;font-weight:800;opacity:.96;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.headerStatus .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#7b8797;margin-right:6px}.headerStatus .dot.on{background:#35e18f;box-shadow:0 0 0 3px rgba(53,225,143,.16)}
+.content{flex:1;min-height:0;overflow:auto;background:linear-gradient(180deg,#fff,#f7faff);scrollbar-width:none}.content::-webkit-scrollbar{display:none}.section{padding:26px 32px 110px}
+.homeCard{background:#fff;border:1px solid var(--line);border-radius:28px;padding:20px;display:flex;align-items:center;gap:16px;box-shadow:var(--shadow);position:sticky;top:0;z-index:2}.avatar{width:82px;height:82px;border-radius:50%;object-fit:cover;border:4px solid var(--blue2);background:#e4ebf8}.homeInfo{flex:1;min-width:0}.homeName{font-size:23px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.homeStatus{margin-top:7px;font-size:12px;font-weight:800;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.onlineDot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#222;margin-right:6px}.onlineDot.on{background:var(--green)}.callBtn{width:60px;height:60px;flex:none;border-radius:50%;background:linear-gradient(145deg,#2e6cff,#2457df);color:#fff;font-size:24px;box-shadow:0 12px 25px rgba(37,87,223,.23);transition:.2s}.callBtn:active{transform:scale(.94)}
+.rowTitle{display:flex;align-items:center;justify-content:space-between;margin:35px 0 20px;color:#174dbd}.rowTitle b{font-size:19px;font-weight:900}.see{font-size:14px;font-weight:900}.empty{font-size:16px;font-weight:800;color:#8a97a8;padding:8px 4px}
+.filters{display:flex;gap:10px;overflow:auto;padding-bottom:4px;scrollbar-width:none}.filters::-webkit-scrollbar{display:none}.filter{padding:13px 22px;border-radius:25px;background:#eef2f8;color:#172033;font-size:14px;font-weight:800;white-space:nowrap}.filter.active{background:#2c66ef;color:#fff;box-shadow:0 8px 18px rgba(45,102,239,.18)}
+.historyList{display:flex;flex-direction:column;gap:14px;margin-top:24px}.historyCard{background:#fff;border:1px solid var(--line);border-radius:24px;padding:16px;display:flex;align-items:center;gap:13px;box-shadow:0 7px 22px rgba(27,55,100,.07)}.historyAvatar{width:56px;height:56px;border-radius:50%;object-fit:cover;border:3px solid #dfe9ff;flex:none}.historyText{flex:1;min-width:0}.historyName{font-size:14px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.historyType{font-size:12px;font-weight:800;margin-top:5px}.historyType.in{color:var(--green)}.historyType.out{color:#2b64df}.historyType.missed{color:var(--red)}.duration{font-size:11px;font-weight:900;color:#2359c8;margin-top:5px}.historyTime{text-align:right;font-size:10px;font-weight:800;color:#8a96a7;white-space:nowrap}.todayLabel{font-size:12px;font-weight:900;color:#8a96a7;margin-top:20px;text-transform:uppercase;letter-spacing:.5px}
+.profile{text-align:center;padding-top:42px}.profile .avatar{width:142px;height:142px;border-width:5px}.profileName{font-size:28px;font-weight:900;margin-top:18px}.profileStatus{margin-top:8px;font-size:12px;font-weight:800;color:var(--muted)}.stats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:35px;text-align:left}.stat{background:#fff;border:1px solid #e6ebf2;border-radius:25px;padding:22px 23px;box-shadow:0 7px 22px rgba(27,55,100,.07)}.stat.wide{grid-column:1/-1}.stat strong{display:block;color:#1d55c9;font-size:33px;font-weight:900;letter-spacing:-1px}.stat span{display:block;margin-top:5px;color:#7f8c9e;font-size:13px;font-weight:800}
+.bottom{height:96px;flex:none;background:#fff;border-top:1px solid #e6eaf0;display:grid;grid-template-columns:repeat(3,1fr);padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -4px 18px rgba(30,54,94,.04);z-index:4}.tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;color:#8995a5;font-size:13px;font-weight:800}.tab i{font-size:26px}.tab.active{color:#2257cf}
+.callOverlay{position:absolute;inset:0;z-index:30;background:linear-gradient(180deg,#f8fbff,#edf4ff);display:none;flex-direction:column;align-items:center;text-align:center}.callOverlay.show{display:flex;animation:fade .2s ease}.callTop{width:100%;height:78px;background:linear-gradient(145deg,#214fd3,#2d68f6);color:#fff;display:flex;align-items:center;padding:0 20px}.callBack{width:42px;height:42px;border-radius:50%;background:#ffffff18;color:#fff;font-size:19px}.callTopTitle{flex:1;text-align:left;margin-left:12px}.callTopTitle b{display:block;font-size:15px}.callTopTitle span{font-size:10px;font-weight:800;opacity:.85}.callBody{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;padding:20px}.callAvatar{width:156px;height:156px;border-radius:50%;object-fit:cover;border:5px solid #fff;box-shadow:0 17px 42px rgba(27,65,140,.18)}.ring{animation:ring 1.7s infinite}.callName{font-size:27px;font-weight:900;margin-top:20px}.callState{font-size:13px;font-weight:800;color:#7d8b9d;margin-top:7px}.connectedState{color:var(--green)!important}.timer{font-size:18px;font-weight:900;color:#2359c8;margin-top:10px}.liveText{font-size:11px;font-weight:900;color:#1fa774;margin-top:10px;display:flex;align-items:center;gap:6px}.liveText i{font-size:8px}.wave{height:55px;display:flex;align-items:center;gap:4px;margin-top:20px}.wave i{display:block;width:4px;height:13px;border-radius:4px;background:#2a64ee;animation:wave 1s ease-in-out infinite}.wave i:nth-child(2n){animation-delay:.12s}.wave i:nth-child(3n){animation-delay:.24s}.wave i:nth-child(4n){animation-delay:.36s}
+.callControls{display:flex;align-items:flex-start;justify-content:center;gap:18px;margin-bottom:38px}.controlItem{display:flex;flex-direction:column;align-items:center;gap:7px;min-width:70px}.control{width:60px;height:60px;border-radius:50%;background:#fff;color:#314761;box-shadow:0 9px 25px rgba(35,66,120,.12);font-size:20px;transition:.2s}.control:active{transform:scale(.93)}.control.active{background:#e6eeff;color:#225bda}.control.end{width:68px;height:68px;background:#e84646;color:#fff}.controlLabel{font-size:9px;font-weight:800;color:#7d8b9d}.incomingActions{gap:35px}.accept{background:#1fa774!important;color:#fff!important}.decline{background:#e84646!important;color:#fff!important}
+.speakerMenu{position:absolute;left:50%;bottom:122px;transform:translate(-50%,16px) scale(.96);width:270px;background:#fff;border:1px solid #e1e8f3;border-radius:24px;padding:12px;box-shadow:0 18px 45px rgba(26,55,110,.20);opacity:0;pointer-events:none;transition:.22s;z-index:40}.speakerMenu.show{opacity:1;pointer-events:auto;transform:translate(-50%,0) scale(1)}.speakerMenu h4{text-align:left;font-size:12px;font-weight:900;color:#7c899b;padding:5px 8px 9px}.route{display:flex;align-items:center;gap:12px;width:100%;padding:12px 10px;border-radius:16px;text-align:left;color:#172033;font-size:12px;font-weight:800}.route i{width:25px;text-align:center;color:#2457df;font-size:16px}.route.selected{background:#eef4ff;color:#2457df}.route small{display:block;font-size:9px;color:#8b97a8;font-weight:700;margin-top:2px}
+.toast{position:absolute;z-index:80;left:50%;bottom:105px;transform:translate(-50%,20px);opacity:0;background:#152033;color:#fff;padding:11px 17px;border-radius:30px;font-size:11px;font-weight:800;white-space:nowrap;transition:.25s}.toast.show{opacity:1;transform:translate(-50%,0)}
+.loading{position:absolute;inset:0;z-index:70;background:#f8fbff;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:13px;color:#2257cf}.loading i{font-size:32px}.loading span{font-size:12px;font-weight:800;text-align:center;padding:0 25px}.hidden{display:none!important}
+@keyframes wave{50%{height:48px}}@keyframes ring{0%,100%{box-shadow:0 0 0 0 rgba(37,87,223,.18),0 17px 42px rgba(27,65,140,.18)}70%{box-shadow:0 0 0 22px rgba(37,87,223,0),0 17px 42px rgba(27,65,140,.18)}}@keyframes fade{from{opacity:0}to{opacity:1}}
+@media(max-width:380px){.header{padding-left:24px;padding-right:24px}.headerLine{left:24px;right:24px}.headerStatus{left:24px;right:24px}.bell{right:24px}.section{padding-left:22px;padding-right:22px}.brand{font-size:34px}.homeCard{padding:17px 14px}.avatar{width:74px;height:74px}.homeName{font-size:20px}.callBtn{width:55px;height:55px}.callControls{gap:10px}.controlItem{min-width:62px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="header">
+  <div class="brandRow"><i class="fa-solid fa-phone brandIcon"></i><div class="brand">Hum Do</div></div>
+  <div class="pageTitle">Audio Call</div>
+  <button class="bell" id="bell"><i class="fa-solid fa-bell"></i><span class="badge" id="badge">!</span></button>
+  <div class="headerLine"></div>
+  <div class="headerStatus"><span id="headerDot" class="dot"></span><span id="headerStatusText">Connecting...</span></div>
+</header>
+
+<main class="content" id="content">
+<section id="homePage" class="section">
+  <div class="homeCard">
+    <img id="partnerHomeAvatar" class="avatar" alt="">
+    <div class="homeInfo"><div id="partnerHomeName" class="homeName">Loading...</div><div class="homeStatus"><span id="homeDot" class="onlineDot"></span><span id="homeStatus">Connecting...</span></div></div>
+    <button id="homeCall" class="callBtn" aria-label="Call"><i class="fa-solid fa-phone"></i></button>
+  </div>
+  <div class="rowTitle"><b>RECENTLY · TODAY</b><span id="seeAll" class="see">SEE ALL ›</span></div>
+  <div id="recentList"></div>
+</section>
+
+<section id="historyPage" class="section hidden">
+  <div class="filters"><button class="filter active" data-filter="all">All</button><button class="filter" data-filter="out">Outgoing</button><button class="filter" data-filter="in">Incoming</button><button class="filter" data-filter="missed">Missed</button></div>
+  <div id="historyList" class="historyList"></div>
+</section>
+
+<section id="profilePage" class="section hidden profile">
+  <img id="myAvatar" class="avatar" alt="">
+  <div id="myName" class="profileName">Loading...</div>
+  <div id="myStatus" class="profileStatus"><span class="onlineDot"></span> Online</div>
+  <div class="stats">
+    <div class="stat"><strong id="todayCount">0</strong><span>Today Calls</span></div>
+    <div class="stat"><strong id="weekCount">0</strong><span>Weekly Calls</span></div>
+    <div class="stat"><strong id="monthCount">0</strong><span>Monthly Calls</span></div>
+    <div class="stat"><strong id="yearCount">0</strong><span>Yearly Calls</span></div>
+    <div class="stat wide"><strong id="longestCall">0s</strong><span>Longest Audio Call</span></div>
+  </div>
+</section>
+</main>
+
+<nav class="bottom">
+  <button class="tab active" data-page="homePage"><i class="fa-solid fa-house"></i><span>Home</span></button>
+  <button class="tab" data-page="historyPage"><i class="fa-solid fa-clock-rotate-left"></i><span>History</span></button>
+  <button class="tab" data-page="profilePage"><i class="fa-solid fa-user"></i><span>Profile</span></button>
+</nav>
+
+<div id="callScreen" class="callOverlay">
+  <div class="callTop"><button id="callBack" class="callBack"><i class="fa-solid fa-arrow-left"></i></button><div class="callTopTitle"><b id="callTopName">Audio Call</b><span id="callTopStatus">Secure connection</span></div></div>
+  <div class="callBody">
+    <img id="callAvatar" class="callAvatar" alt="">
+    <div id="callName" class="callName">User</div>
+    <div id="callState" class="callState">Calling...</div>
+    <div id="liveText" class="liveText hidden"><i class="fa-solid fa-circle"></i><span>LIVE SPEAKING</span></div>
+    <div id="callTimer" class="timer hidden">00:00</div>
+    <div id="wave" class="wave hidden" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  </div>
+  <div id="outControls" class="callControls"><div class="controlItem"><button id="outCancel" class="control end"><i class="fa-solid fa-phone-slash"></i></button><span class="controlLabel">End call</span></div></div>
+  <div id="incomingControls" class="callControls incomingActions hidden"><div class="controlItem"><button id="acceptBtn" class="control accept"><i class="fa-solid fa-phone"></i></button><span class="controlLabel">Accept</span></div><div class="controlItem"><button id="declineBtn" class="control decline"><i class="fa-solid fa-phone-slash"></i></button><span class="controlLabel">Reject</span></div></div>
+  <div id="connectedControls" class="callControls hidden">
+    <div class="controlItem"><button id="muteBtn" class="control"><i class="fa-solid fa-microphone"></i></button><span id="muteLabel" class="controlLabel">Mute</span></div>
+    <div class="controlItem"><button id="speakerBtn" class="control"><i class="fa-solid fa-volume-high"></i></button><span class="controlLabel">Speaker</span></div>
+    <div class="controlItem"><button id="endBtn" class="control end"><i class="fa-solid fa-phone-slash"></i></button><span class="controlLabel">End call</span></div>
+  </div>
+  <div id="speakerMenu" class="speakerMenu">
+    <h4>Audio output</h4>
+    <button class="route selected" data-route="default"><i class="fa-solid fa-mobile-screen-button"></i><span>Phone<small>Ear / handset when supported</small></span></button>
+    <button class="route" data-route="speaker"><i class="fa-solid fa-volume-high"></i><span>Speaker<small>Use loudspeaker when supported</small></span></button>
+    <button class="route" data-route="default2"><i class="fa-solid fa-circle-xmark"></i><span>Close<small>Keep current audio output</small></span></button>
+  </div>
+</div>
+
+<audio id="remoteAudio" autoplay playsinline></audio>
+<div id="toast" class="toast"></div>
+<div id="loading" class="loading"><i class="fa-solid fa-phone-volume"></i><span>Connecting Hum Do Audio...</span></div>
+
+<script type="module">
+const $=id=>document.getElementById(id);
+const firebaseConfig={apiKey:'AIzaSyAffk-L0SpON5THS5gGhMWbb7PN4BJP_3w',authDomain:'chat-app-d5542.firebaseapp.com',projectId:'chat-app-d5542',storageBucket:'chat-app-d5542.firebasestorage.app',messagingSenderId:'317843036718',appId:'1:317843036718:web:9213f833650f2ed6df5dbf'};
+const DB_URLS=['https://chat-app-d5542-default-rtdb.firebaseio.com','https://chat-app-d5542-default-rtdb.asia-southeast1.firebasedatabase.app','https://chat-app-d5542-default-rtdb.europe-west1.firebasedatabase.app'];
+let fb,app,auth,db,myId=localStorage.getItem('hd_active_mobile')||'',otherId=null,users={},presence={},history={};
+let callId=null,callRole=null,pc=null,localStream=null,callStarted=0,timerInt=null,muted=false,ending=false,ringTimeout=null;
+let iceUnsub=null,answerUnsub=null,stateUnsub=null,incomingUnsub=null,presenceRef=null;
+let currentRoute='default';
+let ringCtx=null,ringTimer=null,ringAudioEl=null;
+
+/* ---------------- RINGTONES ----------------
+   Paste your own sound file URL below to use a custom tune for each side.
+   Leave as "" to keep the built-in Web Audio tone (no file needed). */
+const OUTGOING_TUNE_URL="";   // e.g. "https://example.com/outgoing.mp3"
+const INCOMING_TUNE_URL="";   // e.g. "https://example.com/incoming.mp3"
+
+function playTone(ctx,freq,startTime,duration,gainVal){
+  const osc=ctx.createOscillator(),gain=ctx.createGain();
+  osc.frequency.value=freq;osc.type='sine';
+  gain.gain.setValueAtTime(0,startTime);
+  gain.gain.linearRampToValueAtTime(gainVal,startTime+0.02);
+  gain.gain.linearRampToValueAtTime(0,startTime+duration-0.02);
+  osc.connect(gain);gain.connect(ctx.destination);
+  osc.start(startTime);osc.stop(startTime+duration);
+}
+function startRingtone(kind){
+  stopRingtone();
+  const url = kind==='outgoing' ? OUTGOING_TUNE_URL : INCOMING_TUNE_URL;
+  if(url){
+    try{ ringAudioEl=new Audio(url); ringAudioEl.loop=true; ringAudioEl.volume=0.8; ringAudioEl.play().catch(()=>{}); }catch(e){}
+    return;
+  }
+  try{ ringCtx=new (window.AudioContext||window.webkitAudioContext)(); if(ringCtx.state==='suspended') ringCtx.resume().catch(()=>{}); }catch(e){ return; }
+  const schedule=()=>{
+    if(!ringCtx) return;
+    const now=ringCtx.currentTime;
+    if(kind==='outgoing'){ playTone(ringCtx,440,now,1.0,0.16); playTone(ringCtx,480,now,1.0,0.1); }
+    else { playTone(ringCtx,900,now,0.35,0.22); playTone(ringCtx,1150,now+0.42,0.35,0.22); }
+  };
+  schedule();
+  ringTimer=setInterval(schedule, (kind==='outgoing'?3000:1000));
+}
+function stopRingtone(){
+  if(ringTimer){ clearInterval(ringTimer); ringTimer=null; }
+  if(ringCtx){ try{ringCtx.close()}catch(e){} ringCtx=null; }
+  if(ringAudioEl){ try{ringAudioEl.pause()}catch(e){} ringAudioEl=null; }
+}
+/* Autoplay policy mitigation for the file-based tune too */
+document.addEventListener('pointerdown', ()=>{ if(ringAudioEl && ringAudioEl.paused) ringAudioEl.play().catch(()=>{}); }, {passive:true});
+/* Autoplay policy mitigation: resume a pending ringtone context on the first tap anywhere */
+document.addEventListener('pointerdown', ()=>{ if(ringCtx && ringCtx.state==='suspended') ringCtx.resume().catch(()=>{}); }, {passive:true});
+
+function esc(s){return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
+function user(id){return users?.[id]||{name:id||'Unknown',photo:''}}
+function photo(id){return user(id).photo||user(id).image||user(id).avatar||'https://ui-avatars.com/api/?name='+encodeURIComponent(user(id).name||id||'User')+'&background=2457df&color=fff&bold=true'}
+function ts(v){if(!v)return 0;if(typeof v==='number')return v;return Number(v)||0}
+function fmtDate(v){const d=new Date(ts(v));if(!ts(v)||isNaN(d))return '--';return d.toLocaleDateString(undefined,{day:'2-digit',month:'short',year:'numeric'})}
+function fmtTime(v){const d=new Date(ts(v));if(!ts(v)||isNaN(d))return '--';return d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'})}
+function fmtDateTime(v){return fmtDate(v)+', '+fmtTime(v)}
+function fmtDuration(sec){sec=Math.max(0,Math.floor(Number(sec)||0));const h=Math.floor(sec/3600),m=Math.floor((sec%3600)/60),s=sec%60;return h?`${h}h ${m}m ${s}s`:m?`${m}m ${s}s`:`${s}s`}
+function fmtClock(sec){sec=Math.max(0,Math.floor(sec||0));const h=Math.floor(sec/3600),m=Math.floor((sec%3600)/60),s=sec%60;return h?`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`:`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`}
+function dayStart(d=new Date()){const x=new Date(d);x.setHours(0,0,0,0);return x.getTime()}
+function online(id){const p=presence?.[id];if(!p)return false;if(typeof p==='boolean')return p;if(p.online===true||p.state==='online'||p.status==='online')return true;if(p.lastSeen&&Date.now()-ts(p.lastSeen)<45000)return true;return false}
+function lastSeen(id){const p=presence?.[id]||{};return p.lastSeen||p.timestamp||p.updatedAt||p.time||null}
+function statusText(id){return online(id)?'Online':(lastSeen(id)?'Last seen · '+fmtDateTime(lastSeen(id)):'Offline')}
+function renderUser(){
+  const me=user(myId), op=user(otherId); const on=online(otherId);
+  $('partnerHomeAvatar').src=photo(otherId);$('partnerHomeName').textContent=op.name||otherId||'Opposite user';$('homeDot').classList.toggle('on',on);$('homeStatus').textContent=statusText(otherId);
+  $('myAvatar').src=photo(myId);$('myName').textContent=me.name||myId||'My Profile';$('myStatus').innerHTML=online(myId)?'<span class="onlineDot on"></span> Online':'<span class="onlineDot"></span> Offline';
+  $('headerDot').classList.toggle('on',on);$('headerStatusText').textContent=on?((op.name||'Opposite user')+' · Online'):((op.name||'Opposite user')+' · '+(lastSeen(otherId)?'Last seen · '+fmtDateTime(lastSeen(otherId)):'Offline'));$('badge').classList.toggle('show',on);
+  $('homeCall').disabled=!on;$('homeCall').style.opacity=on?'1':'.55';
+  if(callId){$('callAvatar').src=photo(otherId);$('callName').textContent=op.name||otherId||'User';$('callTopName').textContent=op.name||otherId||'Audio Call'}
+}
+function showPage(id){document.querySelectorAll('main .section').forEach(x=>x.classList.toggle('hidden',x.id!==id));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.page===id));$('content').scrollTop=0}
+function toast(msg){$('toast').textContent=msg;$('toast').classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').classList.remove('show'),2200)}
+function setCallUi(mode){
+  $('callScreen').classList.add('show');
+  $('outControls').classList.toggle('hidden',mode!=='out');$('incomingControls').classList.toggle('hidden',mode!=='incoming');$('connectedControls').classList.toggle('hidden',mode!=='connected');
+  $('callTimer').classList.toggle('hidden',mode!=='connected');$('wave').classList.toggle('hidden',mode!=='connected');$('liveText').classList.toggle('hidden',mode!=='connected');
+  $('callAvatar').classList.toggle('ring',mode!=='connected');
+  if(mode==='out'){$('callState').textContent='Outgoing Call';$('callState').classList.remove('connectedState');$('callTopStatus').textContent='Ringing · 15 seconds';}
+  if(mode==='incoming'){$('callState').textContent='Incoming Call';$('callState').classList.remove('connectedState');$('callTopStatus').textContent='Incoming audio call';}
+  if(mode==='connected'){$('callState').textContent='Connected';$('callState').classList.add('connectedState');$('callTopStatus').textContent='Secure live audio';}
+}
+function closeCallUi(){clearTimeout(ringTimeout);stopRingtone();$('callScreen').classList.remove('show');$('callAvatar').classList.remove('ring');$('speakerMenu').classList.remove('show');$('callTimer').textContent='00:00';$('liveText').classList.add('hidden');$('wave').classList.add('hidden');clearInterval(timerInt);timerInt=null;ending=false}
+function startTimer(){clearInterval(timerInt);if(!callStarted)callStarted=Date.now();$('callTimer').textContent='00:00';timerInt=setInterval(()=>$('callTimer').textContent=fmtClock((Date.now()-callStarted)/1000),500)}
+function stopTimer(){clearInterval(timerInt);timerInt=null}
+function resetListeners(){[iceUnsub,answerUnsub,stateUnsub,incomingUnsub].forEach(fn=>{try{if(typeof fn==='function')fn()}catch(e){}});iceUnsub=answerUnsub=stateUnsub=incomingUnsub=null}
+function clearMedia(){if(localStream){localStream.getTracks().forEach(t=>t.stop());localStream=null}if(pc){try{pc.getSenders().forEach(s=>s.track&&s.track.stop());pc.close()}catch(e){}pc=null}}
+async function getMic(){return navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1,sampleRate:48000,sampleSize:16,latency:0},video:false})}
+function preferOpus(){try{const tr=pc?.getTransceivers?.().find(t=>t.sender?.track?.kind==='audio');if(!tr||!RTCRtpReceiver.getCapabilities)return;const caps=RTCRtpReceiver.getCapabilities('audio');const opus=caps?.codecs?.filter(c=>/opus/i.test(c.mimeType))||[];const rest=caps?.codecs?.filter(c=>!/opus/i.test(c.mimeType))||[];if(tr.setCodecPreferences&&opus.length)tr.setCodecPreferences([...opus,...rest])}catch(e){}}
+async function tuneSender(){try{const s=pc?.getSenders?.().find(x=>x.track?.kind==='audio');if(!s?.getParameters)return;const p=s.getParameters();p.encodings=p.encodings?.length?p.encodings:[{}];p.encodings[0].maxBitrate=32000;p.encodings[0].networkPriority='high';await s.setParameters(p)}catch(e){}}
+async function makePeer(){
+  pc=new RTCPeerConnection({iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:stun2.l.google.com:19302','stun:stun.cloudflare.com:3478']}],iceCandidatePoolSize:10,bundlePolicy:'max-bundle',rtcpMuxPolicy:'require'});
+  localStream=await getMic();localStream.getTracks().forEach(t=>pc.addTrack(t,localStream));preferOpus();await tuneSender();
+  pc.ontrack=e=>{const stream=e.streams?.[0];if(!stream)return;const a=$('remoteAudio');a.srcObject=stream;a.muted=false;a.volume=1;a.play().catch(()=>{toast('Tap Speaker to start audio')})};
+  pc.onicecandidate=e=>{if(e.candidate&&callId)fb.push(fb.ref(db,'audioCalls/'+callId+'/ice/'+myId),e.candidate.toJSON()).catch(()=>{})};
+  pc.onconnectionstatechange=()=>{const s=pc?.connectionState;if(s==='connected'){stopRingtone();if(!callStarted)callStarted=Date.now();setCallUi('connected');startTimer()}else if(s==='connecting'||s==='new')$('callState').textContent='Connecting...';else if(s==='disconnected'){$('callState').textContent='Reconnecting...'}else if(s==='failed'){toast('Audio connection failed');finishCall('failed',true)}};
+}
+function watchIce(other){if(!callId)return;iceUnsub=fb.onChildAdded(fb.ref(db,'audioCalls/'+callId+'/ice/'+other),async snap=>{try{const c=snap.val();if(c&&pc)await pc.addIceCandidate(new RTCIceCandidate(c))}catch(e){}})}
+async function callPartner(){
+  if(!otherId)return toast('Partner not available');if(!online(otherId))return toast('User is offline');if(callId)return;
+  callId=fb.push(fb.ref(db,'audioCalls')).key;callRole='caller';callStarted=0;setCallUi('out');renderUser();startRingtone('outgoing');
+  ringTimeout=setTimeout(()=>{if(callId&&callRole==='caller')finishCall('missed',true)},15000);
+  try{await makePeer();const offer=await pc.createOffer({offerToReceiveAudio:true});await pc.setLocalDescription(offer);await fb.set(fb.ref(db,'audioCalls/'+callId),{from:myId,to:otherId,type:'audio',state:'ringing',time:fb.serverTimestamp(),offer:{type:offer.type,sdp:offer.sdp}});watchIce(otherId);
+    answerUnsub=fb.onValue(fb.ref(db,'audioCalls/'+callId+'/answer'),async snap=>{const a=snap.val();if(a&&pc&&pc.signalingState==='have-local-offer'){try{await pc.setRemoteDescription(new RTCSessionDescription(a))}catch(e){}}});
+    stateUnsub=fb.onValue(fb.ref(db,'audioCalls/'+callId+'/state'),snap=>{const s=snap.val();if(s==='connected'){clearTimeout(ringTimeout);stopRingtone();if(!callStarted)callStarted=Date.now();setCallUi('connected');startTimer()}else if(s==='rejected')finishCall('missed',true,false);else if(s==='ended'&&callRole==='caller')finishCall('ended',false,false)});
+  }catch(e){console.error(e);toast(e?.name==='NotAllowedError'?'Microphone permission denied':'Unable to start audio call');finishCall('failed',true,false)}
+}
+async function acceptCall(){
+  if(!callId||callRole!=='callee')return;stopRingtone();const id=callId;clearTimeout(ringTimeout);
+  if(incomingUnsub){try{incomingUnsub()}catch(e){}incomingUnsub=null}
+  try{const snap=await fb.get(fb.ref(db,'audioCalls/'+id));const c=snap.val();if(!c||c.state!=='ringing'){toast('Call is no longer available');return finishCall('missed',false,false)}otherId=c.from;renderUser();await makePeer();await pc.setRemoteDescription(new RTCSessionDescription(c.offer));const answer=await pc.createAnswer({offerToReceiveAudio:true});await pc.setLocalDescription(answer);await fb.set(fb.ref(db,'audioCalls/'+id+'/answer'),{type:answer.type,sdp:answer.sdp});await fb.set(fb.ref(db,'audioCalls/'+id+'/state'),'connected');stopRingtone();watchIce(c.from);callStarted=Date.now();setCallUi('connected');startTimer();
+    stateUnsub=fb.onValue(fb.ref(db,'audioCalls/'+id+'/state'),snap2=>{if(snap2.val()==='ended')finishCall('ended',false,false)});
+  }catch(e){console.error(e);toast('Unable to accept audio call');finishCall('failed',true,false)}
+}
+async function finishCall(status='ended',writeHistory=true,writeState=true){
+  stopRingtone();
+  if(ending)return;ending=true;clearTimeout(ringTimeout);const id=callId;const duration=callStarted?Math.round((Date.now()-callStarted)/1000):0;const from=callRole==='caller'?myId:(otherId||myId);const to=callRole==='caller'?otherId:myId;
+  resetListeners();stopTimer();clearMedia();
+  if(id&&db&&writeState){try{await fb.set(fb.ref(db,'audioCalls/'+id+'/state'),status==='missed'?'rejected':'ended')}catch(e){}}
+  if(id&&db&&writeHistory){try{await fb.push(fb.ref(db,'callHistory'),{from,to,time:fb.serverTimestamp(),duration,status:status==='failed'?'failed':status==='missed'?'missed':'completed',type:'audio',callId:id})}catch(e){console.warn('history',e)}}
+  callId=null;callRole=null;callStarted=0;closeCallUi();showPage('homePage');renderUser();
+}
+function toggleMute(){muted=!muted;if(localStream)localStream.getAudioTracks().forEach(t=>t.enabled=!muted);$('muteBtn').classList.toggle('active',muted);$('muteBtn i').className='fa-solid '+(muted?'fa-microphone-slash':'fa-microphone');$('muteLabel').textContent=muted?'Unmute':'Mute'}
+async function setOutput(route){const a=$('remoteAudio');currentRoute=route;if(route==='default2'){$('speakerMenu').classList.remove('show');return}document.querySelectorAll('.route').forEach(x=>x.classList.toggle('selected',x.dataset.route===route));
+  if('setSinkId' in a){try{const devices=await navigator.mediaDevices.enumerateDevices();const outs=devices.filter(d=>d.kind==='audiooutput');let target='default';if(route==='speaker'){const sp=outs.find(d=>/speaker|loud/i.test(d.label));if(sp)target=sp.deviceId}await a.setSinkId(target);toast(route==='speaker'?'Speaker selected':'Phone output selected')}catch(e){toast('Audio output switching is limited by this browser')}}else{toast(route==='speaker'?'Speaker mode requested':'Phone mode requested')}
+  if(route!=='default2')$('speakerMenu').classList.remove('show')
+}
+function toggleSpeakerMenu(){$('speakerMenu').classList.toggle('show')}
+function renderRecent(){
+  const arr=Object.entries(history||{}).map(([id,x])=>({id,...x})).filter(x=>x.type==='audio'&&(x.from===myId||x.to===myId)).sort((a,b)=>ts(b.time)-ts(a.time));const today=arr.filter(x=>ts(x.time)>=dayStart());
+  if(!today.length){$('recentList').innerHTML='<div class="empty">No calls today</div>';return}
+  $('recentList').innerHTML=today.slice(0,5).map(x=>historyCard(x)).join('')
+}
+function historyCard(x){const incoming=x.to===myId;const fromName=user(x.from).name||x.from||'Unknown';const toName=user(x.to).name||x.to||'Unknown';const title=incoming?`${esc(fromName)} → ${esc(user(myId).name||myId)}`:`${esc(user(myId).name||myId)} → ${esc(toName)}`;let cls=incoming?'in':'out';let label=incoming?'Incoming Audio Call':'Outgoing Audio Call';if(x.status==='missed'){cls='missed';label='Missed Audio Call'}return `<div class="historyCard"><img class="historyAvatar" src="${esc(photo(incoming?x.from:x.to))}" alt=""><div class="historyText"><div class="historyName">${title}</div><div class="historyType ${cls}">${incoming?'↓':'↑'} ${label}</div><div class="duration"><i class="fa-solid fa-clock"></i> ${fmtDuration(x.duration)}</div></div><div class="historyTime">${fmtDate(x.time)}<br>${fmtTime(x.time)}</div></div>`}
+function renderHistory(filter='all'){
+  const arr=Object.entries(history||{}).map(([id,x])=>({id,...x})).filter(x=>x.type==='audio'&&(x.from===myId||x.to===myId)).sort((a,b)=>ts(b.time)-ts(a.time));
+  const filtered=arr.filter(x=>filter==='all'||(filter==='out'&&x.from===myId)||(filter==='in'&&x.to===myId&&x.status!=='missed')||(filter==='missed'&&x.status==='missed'));
+  $('historyList').innerHTML=filtered.length?filtered.map(historyCard).join(''):'<div class="empty">No audio call history</div>';
+}
+function renderStats(){
+  const arr=Object.values(history||{}).filter(x=>x.type==='audio'&&(x.from===myId||x.to===myId));const now=Date.now();const day=86400000;const counts={today:0,week:0,month:0,year:0};let max=0;
+  arr.forEach(x=>{const t=ts(x.time);if(t>=dayStart())counts.today++;if(t>=now-7*day)counts.week++;if(t>=now-31*day)counts.month++;if(t>=now-366*day)counts.year++;max=Math.max(max,Number(x.duration)||0)});
+  $('todayCount').textContent=counts.today;$('weekCount').textContent=counts.week;$('monthCount').textContent=counts.month;$('yearCount').textContent=counts.year;$('longestCall').textContent=fmtDuration(max)
+}
+function startPresence(){
+  if(!db||!myId)return;presenceRef=fb.ref(db,'presence/'+myId);const connectedRef=fb.ref(db,'.info/connected');
+  fb.onValue(connectedRef,async snap=>{if(!snap.val())return;try{await fb.set(presenceRef,{online:true,state:'online',lastSeen:fb.serverTimestamp(),updatedAt:fb.serverTimestamp()});fb.onDisconnect(presenceRef).set({online:false,state:'offline',lastSeen:fb.serverTimestamp(),updatedAt:fb.serverTimestamp()})}catch(e){}});
+}
+async function loadSDK(){const [a,b,c]=await Promise.all([import('https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js'),import('https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js'),import('https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js')]);fb=Object.assign({},a,b,c)}
+async function pickDb(){return new Promise(resolve=>{let cached=null;try{cached=localStorage.getItem('dburl')}catch(e){}const urls=cached?[cached,...DB_URLS.filter(x=>x!==cached)]:DB_URLS;let done=false;urls.forEach(url=>{try{const d=fb.getDatabase(app,url);fb.onValue(fb.ref(d,'.info/connected'),s=>{if(s.val()&&!done){done=true;try{localStorage.setItem('dburl',url)}catch(e){}resolve(d)}})}catch(e){}});setTimeout(()=>{if(!done)resolve(fb.getDatabase(app,DB_URLS[1]))},5000)})}
+
+$('homeCall').onclick=callPartner;$('outCancel').onclick=()=>finishCall('ended',true,true);$('endBtn').onclick=()=>finishCall('ended',true,true);$('callBack').onclick=()=>{if(callRole==='callee'&&callId)finishCall('missed',true,true);else if(callId)finishCall('ended',true,true);else closeCallUi()};$('acceptBtn').onclick=acceptCall;$('declineBtn').onclick=()=>finishCall('missed',true,true);$('muteBtn').onclick=toggleMute;$('speakerBtn').onclick=toggleSpeakerMenu;document.querySelectorAll('.route').forEach(x=>x.onclick=()=>setOutput(x.dataset.route));
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>showPage(b.dataset.page));$('seeAll').onclick=()=>showPage('historyPage');document.querySelectorAll('.filter').forEach(b=>b.onclick=()=>{document.querySelectorAll('.filter').forEach(x=>x.classList.remove('active'));b.classList.add('active');renderHistory(b.dataset.filter)});
+$('bell').onclick=()=>toast(online(otherId)?(user(otherId).name||'User')+' is online':'No new call');
+
+(async()=>{
+ if(!myId){document.querySelector('#loading span').textContent='Login first from Hum Do';setTimeout(()=>$('loading').classList.add('hidden'),1200);return}
+ try{
+  await loadSDK();app=fb.initializeApp(firebaseConfig);auth=fb.getAuth(app);if(!auth.currentUser)await fb.signInAnonymously(auth);db=await pickDb();if(!db)throw new Error('Database unavailable');startPresence();
+  fb.onValue(fb.ref(db,'users'),s=>{users=s.val()||{};const ids=Object.keys(users);if(!otherId||otherId===myId)otherId=ids.find(k=>k!==myId)||null;renderUser();renderHistory(document.querySelector('.filter.active')?.dataset.filter||'all');renderRecent();renderStats()});
+  fb.onValue(fb.ref(db,'presence'),s=>{presence=s.val()||{};renderUser()});
+  fb.onValue(fb.ref(db,'callHistory'),s=>{history=s.val()||{};renderHistory(document.querySelector('.filter.active')?.dataset.filter||'all');renderRecent();renderStats()});
+  fb.onValue(fb.ref(db,'audioCalls'),s=>{const all=s.val()||{};if(callId)return;for(const [id,c] of Object.entries(all)){if(c&&c.to===myId&&c.type==='audio'&&c.state==='ringing'){
+    callId=id;callRole='callee';otherId=c.from;renderUser();setCallUi('incoming');startRingtone('incoming');
+    /* If the caller cancels before we accept, this takes us back to Home too */
+    incomingUnsub=fb.onValue(fb.ref(db,'audioCalls/'+id+'/state'),snap=>{const st=snap.val();if(st==='ended'&&callRole==='callee'&&!pc){finishCall('missed',false,false)}});
+    break;
+  }}});
+  renderUser();renderStats();$('loading').classList.add('hidden');
+ }catch(e){console.error(e);document.querySelector('#loading span').textContent=e?.code==='auth/admin-restricted-operation'?'Enable Anonymous sign-in in Firebase Authentication':(e?.code?.includes('permission-denied')?'Firebase permission denied — check audioCalls rules':'Connection failed');setTimeout(()=>$('loading').classList.add('hidden'),1800)}
+})();
+</script>
+</div>
+</body>
+</html>
