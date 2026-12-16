@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Admin Panel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+:root{--blue:#2962FF;--blue-dark:#1746C9;--blue-light:#5B86E5;--bg:#EEF3FF;--white:#fff;--text:#17222f;--muted:#7c8aa0;--danger:#e74c3c;--green:#2ecc71;}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Montserrat',sans-serif;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);overflow:hidden;overscroll-behavior:none}
+#app{width:100%;height:100dvh;display:flex;flex-direction:column;background:var(--white);padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.hidden{display:none !important}
+button{cursor:pointer;border:none;font-family:inherit;transition:.15s transform;touch-action:manipulation}
+button:active{transform:scale(.93)}
+.screen{animation:fadeSlide .3s ease}
+@keyframes fadeSlide{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pop{from{opacity:0;transform:scale(.9) translateY(6px)}to{opacity:1;transform:scale(1) translateY(0)}}
+#screenPin{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:linear-gradient(160deg,var(--blue-dark),var(--blue))}
+#screenPin h2{color:#fff;font-weight:800}
+#pinDots{display:flex;gap:12px}
+.pindot{width:14px;height:14px;border-radius:50%;border:2px solid #fff;transition:.2s}
+.pindot.filled{background:#fff}
+#pinPad{display:grid;grid-template-columns:repeat(3,66px);gap:14px;margin-top:10px}
+.pinkey{width:66px;height:66px;border-radius:50%;background:#ffffff22;color:#fff;font-size:21px;font-weight:700}
+#pinError{color:#ffd1d1;font-size:12px;height:16px;font-weight:600}
+
+#header{background:linear-gradient(135deg,var(--blue-dark),var(--blue));color:#fff;padding:14px 16px 8px;box-shadow:0 4px 14px #2962ff33}
+.headerTop{display:flex;align-items:center;gap:12px}
+.headerProfilePic{width:40px;height:40px;border-radius:50%;background:#ffffff22;display:flex;align-items:center;justify-content:center;font-size:17px}
+.headerName{font-size:16px;font-weight:800;flex:1;min-width:0}.headerTitleWrap{flex:1;min-width:0}.headerStatus{display:flex;align-items:center;gap:7px;margin-top:3px;font-size:9px;font-weight:800;color:#ffffffd0;white-space:nowrap;overflow:hidden}.headerStatusText{overflow:hidden;text-overflow:ellipsis}.headerSeconds{margin-left:auto;min-width:25px;text-align:right;font-size:11px;font-weight:900;color:#fff}.headerStatusDot{width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px #ffffff22;flex:0 0 auto}
+.headerStatus.online .headerStatusDot{background:#6dff9a;box-shadow:0 0 0 3px #6dff9a22}.headerStatus.offline .headerStatusDot{background:#ff7676;box-shadow:0 0 0 3px #ff767622}.headerStatus.slow .headerStatusDot{background:#ffd166;box-shadow:0 0 0 3px #ffd16622}.headerStatus.good .headerStatusDot{background:#6dff9a}.headerStatusText{transition:opacity .18s ease}.headerSeconds{transition:opacity .18s ease}.skeletonWrap{padding:14px}.sk{background:linear-gradient(90deg,#eef2f8 25%,#f8faff 37%,#eef2f8 63%);background-size:400% 100%;animation:shimmer 1.15s ease infinite;border-radius:12px}.skTop{height:12px;width:42%;margin-bottom:10px}.skCard{height:66px;margin-bottom:9px}.skGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.skGrid .sk{height:72px}@keyframes shimmer{0%{background-position:100% 0}100%{background-position:-100% 0}}
+
+#mainTabs{display:flex;gap:7px;margin-top:11px}
+.mainTab{flex:1;padding:10px 4px;border-radius:12px;color:#ffffffb0;font-size:12px;font-weight:800;background:#ffffff14;text-align:center}
+.mainTab.active{background:#fff;color:var(--blue-dark)}
+
+.subTabsRow{display:flex;gap:6px;overflow-x:auto;padding:10px 12px;background:#fff;border-bottom:1px solid #eee;scrollbar-width:none}
+.subTabsRow::-webkit-scrollbar{display:none}
+.subTab{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 11px;border-radius:12px;color:var(--muted);font-size:9.5px;font-weight:800;background:#f0f3fa;min-width:58px}
+.subTab i{font-size:15px}
+.subTab.active{background:var(--blue);color:#fff}
+.panelContent{flex:1;overflow-y:auto;padding:14px;background:#fbfcff}
+
+.sectionTitle{font-size:12px;font-weight:800;color:var(--blue-dark);margin:0 0 10px;text-transform:uppercase;letter-spacing:.5px}
+.evtCard{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #eef1fa;border-radius:13px;padding:11px;margin-bottom:9px;box-shadow:0 1px 4px #0000000a}
+.evtCard img{width:44px;height:44px;border-radius:50%;object-fit:cover;flex-shrink:0;cursor:pointer}
+.evtCard .ic{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:17px;flex-shrink:0}
+.evtCard .txt{flex:1;min-width:0}
+.evtCard .txt b{font-size:13.5px;display:block}
+.evtCard .txt span{font-size:11px;color:var(--muted);font-weight:700}
+.evtCard .time{font-size:10.5px;color:var(--muted);font-weight:800;white-space:nowrap}
+.empty{font-size:12.5px;color:var(--muted);font-weight:700;text-align:center;padding:30px 10px}
+.profileBigCard{display:flex;flex-direction:column;align-items:center;gap:8px;background:#fff;border:1px solid #eef1fa;border-radius:16px;padding:22px;box-shadow:0 2px 10px #0001}
+.profileBigCard img{width:90px;height:90px;border-radius:50%;object-fit:cover;border:3px solid var(--blue)}
+.profileBigCard b{font-size:17px}
+.profileBigCard .row2{font-size:12.5px;color:var(--muted);font-weight:700;display:flex;align-items:center;gap:6px}
+
+.chatRow{display:flex;align-items:flex-end;gap:7px;margin:8px 0}
+.chatRow.left{justify-content:flex-start}
+.chatRow.right{justify-content:flex-end;flex-direction:row-reverse}
+.chatRow img.avt{width:24px;height:24px;border-radius:50%;object-fit:cover;flex-shrink:0}
+.chatBub{max-width:72%;padding:8px 11px 7px;border-radius:14px;font-size:13px;font-weight:700;line-height:1.35;box-shadow:0 1px 3px #0001;position:relative}
+.chatRow.left .chatBub{background:#fff;border-bottom-left-radius:3px}
+.chatRow.right .chatBub{background:#DCF8C6;border-bottom-right-radius:3px}
+.chatBub img{max-width:100%;border-radius:9px;display:block;margin-bottom:4px;cursor:pointer}
+.chatMeta{display:flex;gap:6px;align-items:center;justify-content:flex-end;font-size:9.5px;color:var(--muted);margin-top:3px;font-weight:700;flex-wrap:wrap}
+.delTag{font-size:9px;padding:1px 5px;border-radius:5px;background:#ffeaea;color:#e74c3c;font-weight:800}
+.msgDelBtn{background:none;color:var(--danger);font-size:12px;padding:2px}
+.galGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.galGrid .cell{position:relative}
+.galGrid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:9px;cursor:pointer}
+.galGrid .cap{font-size:9px;color:var(--muted);font-weight:700;text-align:center;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.modalBg{position:fixed;inset:0;background:#0007;display:flex;align-items:center;justify-content:center;z-index:99}
+.modalBox{background:#fff;border-radius:16px;padding:20px;width:85%;max-width:320px;max-height:80vh;overflow-y:auto}
+.modalBox h3{margin-bottom:12px;font-size:15px;color:var(--blue-dark);font-weight:800}
+.modalBox p{font-size:13px;color:#555;margin-bottom:14px;font-weight:600}
+.modalBox .row{display:flex;gap:8px}
+.modalBox button{flex:1;padding:10px;border-radius:9px;font-weight:800}
+.btnPrimary{background:var(--blue);color:#fff}
+.btnGhost{background:#eee;color:#333}
+.btnDanger{background:var(--danger);color:#fff}
+#toast{position:fixed;left:50%;bottom:30px;transform:translate(-50%,20px);background:#222;color:#fff;padding:9px 16px;border-radius:30px;font-size:12.5px;font-weight:700;opacity:0;transition:.3s;z-index:99;max-width:90%;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#imgViewer{position:fixed;inset:0;background:#000;z-index:95;display:flex;align-items:center;justify-content:center}
+#imgViewer img{max-width:95%;max-height:90%;border-radius:4px}
+#imgViewerClose{position:absolute;top:18px;right:18px;color:#fff;font-size:26px;background:#ffffff22;width:40px;height:40px;border-radius:50%}
+.filterBar{display:flex;gap:7px;margin:0 0 10px;flex-wrap:wrap}.filterBar input,.filterBar select{height:36px;border:1px solid #e8edf7;border-radius:10px;background:#fff;padding:0 9px;font-size:10px;font-weight:700;outline:0}.filterBar input[type=search]{flex:1;min-width:130px}.filterBar input[type=date]{flex:1;min-width:110px}.dashGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}.dashCard{background:#fff;border:1px solid #eef1fa;border-radius:13px;padding:11px;box-shadow:0 1px 5px #0000000a}.dashCard i{font-size:14px;color:var(--blue)}.dashCard b{display:block;font-size:18px;margin-top:5px}.dashCard span{font-size:9px;color:var(--muted);font-weight:800}.livePill{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:20px;background:#eefaf3;font-size:10px;font-weight:800;color:#199b55}.livePill.off{background:#fff0ef;color:#d53b30}.timeline{margin:4px 0 0 7px;padding-left:16px;border-left:2px solid #e4e9f4}.tlItem{position:relative;margin:0 0 12px}.tlItem:before{content:"";position:absolute;left:-22px;top:2px;width:8px;height:8px;border-radius:50%;background:var(--blue);box-shadow:0 0 0 3px #e8edfb}.tlItem b{font-size:11px}.tlItem span{display:block;font-size:9px;color:var(--muted);font-weight:700;margin-top:2px}.readOnlyTag{font-size:8px;font-weight:900;color:#6f7c91;background:#f0f3f8;padding:4px 7px;border-radius:7px}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="screenPin" class="hidden screen"><h2>Enter PIN</h2><div id="pinDots"></div><div id="pinError"></div><div id="pinPad"></div></div>
+  <div id="screenMain" class="hidden" style="flex:1;display:flex;flex-direction:column;overflow:hidden">
+    <div id="header">
+      <div class="headerTop"><div class="headerProfilePic"><i class="fa-solid fa-shield-halved"></i></div><div class="headerTitleWrap"><div class="headerName">Admin Panel</div><div id="headerStatus" class="headerStatus"><span class="headerStatusDot"></span><span id="headerStatusText" class="headerStatusText">Waiting</span><span id="headerSeconds" class="headerSeconds">3s</span></div></div></div>
+      <div id="mainTabs">
+        <div class="mainTab active" data-mtab="own">Own</div>
+        <div class="mainTab" data-mtab="opposite">Opposite</div>
+      </div>
+    </div>
+    <div id="ownPanel" style="flex:1;display:flex;flex-direction:column;overflow:hidden"><div class="skeletonWrap"><div class="sk skTop"></div><div class="sk skCard"></div><div class="sk skCard"></div><div class="skGrid"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div></div></div>
+    <div id="oppositePanel" class="hidden" style="flex:1;display:flex;flex-direction:column;overflow:hidden"><div class="skeletonWrap"><div class="sk skTop"></div><div class="sk skCard"></div><div class="sk skCard"></div><div class="skGrid"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div></div></div>
+  </div>
+</div>
+<div id="modalRoot"></div>
+<div id="toast"></div>
+<div id="imgViewer" class="hidden"><span id="imgViewerClose"><i class="fa-solid fa-xmark"></i></span><img id="imgViewerImg"></div>
+
+<script type="module">
+const fb = {};
+async function loadFirebaseSDK(){
+  const [appMod, authMod, dbMod] = await Promise.all([
+    import("https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js"),
+    import("https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js"),
+    import("https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js")
+  ]);
+  Object.assign(fb, appMod, authMod, dbMod);
+}
+const $=(s,r=document)=>r.querySelector(s);
+let toastTimer;
+function toast(m,ms=2800){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),ms)}
+function escapeHtml(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function fmtTime(t){ const v=(t&&typeof t==='object'&&t.toMillis)?t.toMillis():(t&&typeof t==='object'&&t.seconds?Number(t.seconds)*1000:t); if(!v)return '—'; const d=new Date(Number(v)); return isNaN(d)?'—':d.toLocaleString('en-IN',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'}); }
+function openImgViewer(src){ if(!src) return; $('#imgViewerImg').src=src; $('#imgViewer').classList.remove('hidden'); }
+$('#imgViewerClose').addEventListener('click',()=>$('#imgViewer').classList.add('hidden'));
+function openModal(html){ $('#modalRoot').innerHTML=`<div class="modalBg"><div class="modalBox">${html}</div></div>`; }
+function closeModal(){ $('#modalRoot').innerHTML=''; }
+window.addEventListener('unhandledrejection', e=>{ toast('Error: '+(e.reason&&e.reason.message?e.reason.message:e.reason)); });
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAffk-L0SpON5THS5gGhMWbb7PN4BJP_3w",
+  authDomain: "chat-app-d5542.firebaseapp.com",
+  projectId: "chat-app-d5542",
+  storageBucket: "chat-app-d5542.firebasestorage.app",
+  messagingSenderId: "317843036718",
+  appId: "1:317843036718:web:9213f833650f2ed6df5dbf"
+};
+const DB_URLS=[
+  "https://chat-app-d5542-default-rtdb.firebaseio.com",
+  "https://chat-app-d5542-default-rtdb.asia-southeast1.firebasedatabase.app",
+  "https://chat-app-d5542-default-rtdb.europe-west1.firebasedatabase.app"
+];
+
+let app=null, auth=null, db=null;
+let users={}, messages={}, loginEvents={}, logoutEvents={}, presenceEvents={}, presenceAll={}, callHistory={}, audioCalls={};
+if(!localStorage.getItem('hd_pin_code')){ localStorage.setItem('hd_pin_code','1234'); }
+let pinCode=localStorage.getItem('hd_pin_code');
+let pinAttempts=0,pinLockedUntil=0,adminSessionTimer=null;
+const REQUIRED_PATHS=['users','messages','loginEvents','logoutEvents','presenceEvents','presence','callHistory','audioCalls'];
+const initialLoaded=new Set();
+let syncStartedAt=0,syncTimer=null,syncReady=false,syncDeadline=0,networkState='unknown',connectedState=false;
+function setHeaderStatus(text,seconds,state=''){const h=$('#headerStatus'),t=$('#headerStatusText'),n=$('#headerSeconds');if(!h||!t||!n)return;h.classList.remove('online','offline','slow','good');if(state)h.classList.add(state);t.textContent=text;n.textContent=seconds>0?seconds+'s':''}
+function estimateSyncSeconds(){
+  if(!navigator.onLine) return 0;
+  if(networkState==='slow') return 12;
+  if(networkState==='good') return 3;
+  return 6;
+}
+function showNetworkStatus(){
+  if(!navigator.onLine){setHeaderStatus('Check your network connection','0','offline');return false;}
+  if(connectedState){setHeaderStatus(networkState==='slow'?'Connection available · Slow network':'Connection available','0',networkState==='slow'?'slow':'online');return true;}
+  setHeaderStatus('Checking network…','0','slow');return true;
+}
+function startHeaderSync(){
+  clearInterval(syncTimer); syncStartedAt=Date.now(); syncReady=false; initialLoaded.clear();
+  const seconds=estimateSyncSeconds(); syncDeadline=Date.now()+seconds*1000;
+  let last=-1;
+  const tick=()=>{
+    if(!navigator.onLine){setHeaderStatus('Check your network connection','0','offline');return;}
+    if(syncReady){setHeaderStatus('Connection available','0','good');clearInterval(syncTimer);setTimeout(()=>$('#headerStatus')?.classList.add('hidden'),450);return;}
+    const left=Math.max(1,Math.ceil((syncDeadline-Date.now())/1000));
+    if(left!==last){last=left;const elapsed=Date.now()-syncStartedAt;const phase=elapsed<700?'Waiting':elapsed<1400?'Processing':'Fetching';setHeaderStatus((connectedState?phase:'Checking network…'),left,networkState==='slow'?'slow':'online');}
+  };
+  tick(); syncTimer=setInterval(tick,250);
+}
+function markInitial(path){
+  initialLoaded.add(path);
+  if(initialLoaded.size===REQUIRED_PATHS.length){syncReady=true;setHeaderStatus('Connection available','0','good');clearInterval(syncTimer);setTimeout(()=>$('#headerStatus')?.classList.add('hidden'),450);renderActive();}
+}
+function setNetworkState(connected){
+  connectedState=!!connected;
+  if(!navigator.onLine){networkState='offline';setHeaderStatus('Check your network connection','0','offline');return;}
+  if(!connectedState){networkState='checking';setHeaderStatus('Checking network…','0','slow');return;}
+  networkState='good';
+  if(syncStartedAt){const elapsed=Date.now()-syncStartedAt; if(elapsed>1800) networkState='slow';}
+}
+window.addEventListener('online',()=>{networkState='good';connectedState=true;startHeaderSync();connectFirebase();});
+window.addEventListener('offline',()=>{connectedState=false;networkState='offline';clearInterval(syncTimer);setHeaderStatus('Check your network connection','0','offline');});
+function startAdminSession(){clearTimeout(adminSessionTimer);adminSessionTimer=setTimeout(()=>{sessionStorage.removeItem('hd_admin_session');toast('Admin session expired');setTimeout(()=>location.reload(),500)},15*60*1000)}
+function touchAdminSession(){if(sessionStorage.getItem('hd_admin_session')==='1')startAdminSession()}
+['click','touchstart','scroll'].forEach(ev=>document.addEventListener(ev,touchAdminSession,{passive:true}));
+
+function pickDb(){
+ return new Promise(resolve=>{
+  let cached=null; try{cached=localStorage.getItem("dburl")}catch(e){}
+  const urls=cached?[cached,...DB_URLS.filter(u=>u!==cached)]:DB_URLS;
+  let done=false;
+  urls.forEach(u=>{
+   try{ const dbi=fb.getDatabase(app,u); fb.onValue(fb.ref(dbi,".info/connected"), sn=>{ if(sn.val() && !done){ done=true; try{localStorage.setItem("dburl",u)}catch(e){} resolve(dbi); } }); }catch(e){ console.warn(e); }
+  });
+  setTimeout(()=>{ if(!done) resolve(fb.getDatabase(app)); },6000);
+ });
+}
+function show(id){ ['screenPin','screenMain'].forEach(s=>$('#'+s).classList.toggle('hidden', s!==id)); }
+function buildPinPad(onDigit){
+  const pad=$('#pinPad'); pad.innerHTML='';
+  ['1','2','3','4','5','6','7','8','9','','0','del'].forEach(k=>{
+    const b=document.createElement('button'); b.className='pinkey';
+    b.innerHTML = k==='del' ? '<i class="fa-solid fa-delete-left"></i>' : k;
+    if(k==='') b.style.visibility='hidden';
+    b.addEventListener('click',()=>onDigit(k));
+    pad.appendChild(b);
+  });
+}
+function showPinScreen(onSuccess){
+ show('screenPin');let entered='';const dots=$('#pinDots');const redraw=()=>{dots.innerHTML='';for(let i=0;i<4;i++){const d=document.createElement('div');d.className='pindot'+(i<entered.length?' filled':'');dots.appendChild(d)}};redraw();
+ buildPinPad(k=>{if(Date.now()<pinLockedUntil){$('#pinError').textContent='Locked for 60 seconds';return}if(k==='del'){entered=entered.slice(0,-1);$('#pinError').textContent='';redraw();return}if(!k||entered.length>=4)return;entered+=k;redraw();if(entered.length===4){if(entered===pinCode){pinAttempts=0;sessionStorage.setItem('hd_admin_session','1');onSuccess();startAdminSession()}else{pinAttempts++;entered='';setTimeout(redraw,180);$('#pinError').textContent='Wrong PIN';if(pinAttempts>=5){pinAttempts=0;pinLockedUntil=Date.now()+60000;$('#pinError').textContent='5 failed attempts · locked 60 seconds'}}}})
+}
+
+showPinScreen(()=>{ show('screenMain'); if(!navigator.onLine){ setHeaderStatus('Check your network connection','0','offline'); } else { setHeaderStatus('Checking network…','0','slow'); startHeaderSync(); connectFirebase(); } });
+
+async function connectFirebase(){
+  try{
+    await loadFirebaseSDK();
+    app = fb.initializeApp(firebaseConfig);
+    auth = fb.getAuth(app);
+    try{ await fb.signInAnonymously(auth); }catch(e){ console.warn(e); }
+
+    /* FAST DATABASE SELECTION: use the previously working URL immediately. */
+    let cached=null; try{ cached=localStorage.getItem('dburl'); }catch(e){}
+    db = fb.getDatabase(app, cached || DB_URLS[0]);
+    if(!db){ setNetworkState(false); return; }
+    fb.onValue(fb.ref(db,'.info/connected'), sn=>{
+      const ok=sn.val()===true; connectedState=ok;
+      if(ok){ networkState='good'; }
+      else if(navigator.onLine){ networkState='slow'; }
+      else { networkState='offline'; }
+      if(!ok){ setHeaderStatus(navigator.onLine?'Connection available · Waiting for server':'Check your network connection','0',navigator.onLine?'slow':'offline'); }
+    });
+
+    /* One render per animation frame. Firebase can deliver several initial snapshots
+       almost together; this prevents 7-8 full DOM redraws and removes tab delay. */
+    let renderQueued=false;
+    const queueRender=()=>{
+      if(renderQueued) return;
+      renderQueued=true;
+      requestAnimationFrame(()=>{ renderQueued=false; renderActive(); });
+    };
+
+    const listen=(path,apply)=>fb.onValue(fb.ref(db,path), sn=>{
+      apply(sn.val()||{});
+      markInitial(path);
+      queueRender();
+    }, err=>{
+      console.warn('Firebase '+path+' read failed',err);
+      networkState='slow';
+      markInitial(path);
+    });
+
+    listen('users',v=>users=v);
+    listen('messages',v=>messages=v);
+    listen('loginEvents',v=>loginEvents=v);
+    listen('logoutEvents',v=>logoutEvents=v);
+    listen('presenceEvents',v=>presenceEvents=v);
+    listen('presence',v=>presenceAll=v);
+    listen('callHistory',v=>callHistory=v);
+    /* Audio page can keep its history under audioCalls. */
+    listen('audioCalls',v=>audioCalls=v);
+
+    /* Initial paint immediately; live listeners will fill the exact stored data. */
+    queueRender();
+  }catch(e){
+    console.warn(e);
+    toast('Connection failed: '+(e&&e.message?e.message:e));
+  }
+}
+/* callHistory has two schemas mixed in (video page used callerId/calleeId/start, audio page used from/to/time) — normalize both */
+function normCall(c){
+  return { callerId:c.callerId||c.from, calleeId:c.calleeId||c.to, start:c.start||c.time, end:c.end||null, duration:c.duration, status:c.status, type:c.type||'video' };
+}
+function formatDuration(value){
+  let n=Number(value||0);
+  if(!n) return '—';
+  /* Stored duration may be seconds or milliseconds. */
+  const total=n>100000 ? Math.round(n/1000) : Math.round(n);
+  if(!total) return '—';
+  const h=Math.floor(total/3600), m=Math.floor((total%3600)/60), sec=total%60;
+  if(h) return `${h}h ${String(m).padStart(2,'0')}m ${String(sec).padStart(2,'0')}s`;
+  if(m) return `${m}m ${String(sec).padStart(2,'0')}s`;
+  return `${sec}s`;
+}
+function callDuration(c){
+  if(Number(c.duration||0)>0) return formatDuration(c.duration);
+  const st=Number(c.start||0), en=Number(c.end||0);
+  if(en>st) return formatDuration(en-st);
+  return '—';
+}
+
+/* ---------------- MAIN TABS ---------------- */
+let mainTab='own';
+document.querySelectorAll('.mainTab').forEach(t=>t.addEventListener('click',()=>{
+  if(t.dataset.mtab===mainTab) return;
+  document.querySelectorAll('.mainTab').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');
+  mainTab=t.dataset.mtab;
+  $('#ownPanel').classList.toggle('hidden', mainTab!=='own');
+  $('#oppositePanel').classList.toggle('hidden', mainTab!=='opposite');
+  renderActive();
+}));
+function renderActive(){
+  const uids=Object.keys(users).filter(Boolean);
+  if(!uids.length){
+    ['ownPanel','oppositePanel'].forEach(id=>{const p=$('#'+id);if(p&&!p.dataset.built)p.innerHTML='<div class="skeletonWrap"><div class="sk skTop"></div><div class="sk skCard"></div><div class="sk skCard"></div><div class="skGrid"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div></div>';});
+    return;
+  }
+  let ownUid=null;
+  try{ ownUid=localStorage.getItem('hd_active_mobile'); }catch(e){}
+  if(!uids.includes(ownUid)) ownUid=uids[0];
+  const oppUid=uids.find(id=>id!==ownUid)||uids[1]||null;
+  if(mainTab==='own') ensurePanel('ownPanel', ownUid, oppUid);
+  else ensurePanel('oppositePanel', oppUid, ownUid);
+}
+
+/* ---------------- GENERIC 10-TAB PERSON PANEL (Own / Opposite) ---------------- */
+const SUBTABS=[
+  {key:'status',label:'Status',icon:'fa-circle-dot'},
+  {key:'signup',label:'Signup',icon:'fa-user-plus'},
+  {key:'login',label:'Login',icon:'fa-right-to-bracket'},
+  {key:'logout',label:'Logout',icon:'fa-right-from-bracket'},
+  {key:'online',label:'On/Off',icon:'fa-tower-broadcast'},
+  {key:'chat',label:'Chat',icon:'fa-comments'},
+  {key:'video',label:'Video',icon:'fa-video'},
+  {key:'audio',label:'Audio',icon:'fa-phone'},
+  {key:'profile',label:'Profile',icon:'fa-id-badge'},
+  {key:'images',label:'Images',icon:'fa-images'}
+];
+const panelState={}; // panelId -> activeSubTabKey
+function ensurePanel(panelId, selfUid, otherUid){
+  const el=$('#'+panelId);
+  if(!el.dataset.built){
+    el.dataset.built='1';
+    el.innerHTML=`<div class="subTabsRow" id="${panelId}_tabs"></div><div class="panelContent" id="${panelId}_content"></div>`;
+    const tabsRow=$('#'+panelId+'_tabs');
+    SUBTABS.forEach((st,i)=>{
+      const d=document.createElement('div'); d.className='subTab'+(i===0?' active':'');
+      d.innerHTML=`<i class="fa-solid ${st.icon}"></i>${st.label}`;
+      d.addEventListener('click',()=>{ tabsRow.querySelectorAll('.subTab').forEach(x=>x.classList.remove('active')); d.classList.add('active'); panelState[panelId]=st.key; renderSubTab(panelId, selfUid, otherUid); });
+      tabsRow.appendChild(d);
+    });
+    panelState[panelId]='status';
+  }
+  renderSubTab(panelId, selfUid, otherUid);
+}
+function renderSubTab(panelId, selfUid, otherUid){
+  const box=$('#'+panelId+'_content'); if(!box || !selfUid) return;
+  const key=panelState[panelId]||'status';
+  const fns={status:renderStatusTab,signup:renderSignupTab,login:renderLoginTab,logout:renderLogoutTab,online:renderOnlineTab,chat:renderChatTab,video:(b,s,o)=>renderCallTab(b,s,o,'video'),audio:(b,s,o)=>renderCallTab(b,s,o,'audio'),profile:renderProfileTab,images:renderImagesTab};
+  (fns[key]||renderStatusTab)(box, selfUid, otherUid);
+}
+function evtCard(photo,icColor,icClass,name,sub,time){
+  const d=document.createElement('div'); d.className='evtCard';
+  const pic = photo ? `<img src="${photo}">` : `<div class="ic" style="background:${icColor}"><i class="fa-solid ${icClass}"></i></div>`;
+  d.innerHTML=`${pic}<div class="txt"><b>${escapeHtml(name)}</b><span>${escapeHtml(sub)}</span></div><div class="time">${fmtTime(time)}</div>`;
+  if(photo){ d.querySelector('img').addEventListener('click',()=>openImgViewer(photo)); }
+  return d;
+}
+function eventListForUser(source, uid){
+  const out=[];
+  const add=v=>{ if(!v)return; if(Array.isArray(v)) v.forEach(add); else if(typeof v==='object'){
+    /* nested {uid:{eventId:event}} or direct event object */
+    if(v.time||v.timestamp||v.createdAt||v.status||v.type||v.action){ out.push(v); }
+    else Object.values(v).forEach(add);
+  }};
+  add(source&&source[uid]);
+  /* Also support flat event collections where uid/mobile/userId identifies the user. */
+  if(source&&typeof source==='object') Object.values(source).forEach(v=>{
+    if(v&&typeof v==='object' && (v.userId===uid||v.uid===uid||v.mobile===uid||v.id===uid)) out.push(v);
+  });
+  return out;
+}
+function eventTime(e){ return Number(e?.time||e?.timestamp||e?.createdAt||e?.at||0); }
+function valTime(x){ return x&&typeof x==='object'&&x.seconds ? Number(x.seconds)*1000 : Number(x||0); }
+function listForUser(source,uid){ return eventListForUser(source,uid); }
+function lastSeenFor(uid){
+  const p=presenceAll[uid]||{};
+  if(p.online) return null;
+  const direct=p.lastSeen||p.last_seen||p.updatedAt||p.time||0;
+  if(direct) return direct;
+  const ev=eventListForUser(presenceEvents,uid).map(e=>eventTime(e)).filter(Boolean).sort((a,b)=>b-a);
+  return ev[0]||0;
+}
+
+function renderStatusTab(box,selfUid,otherUid){const u=users[selfUid]||{},p=presenceAll[selfUid]||{},last=lastSeenFor(selfUid),ids=Object.keys(users||{}),onlineCount=ids.filter(x=>presenceAll[x]?.online).length,msgs=Object.values(messages||{}).filter(m=>m.senderId===selfUid||m.senderId===otherUid).length,imgs=Object.values(messages||{}).filter(m=>(m.senderId===selfUid||m.senderId===otherUid)&&m.img).length,vids=Object.values(callHistory||{}).map(normCall).filter(c=>(c.type||'video')==='video'&&((c.callerId===selfUid&&c.calleeId===otherUid)||(c.callerId===otherUid&&c.calleeId===selfUid))),auds=Object.values(audioCalls||{}).map(c=>normCall({...c,type:'audio'})).filter(c=>(c.callerId===selfUid||c.calleeId===selfUid)&&(c.callerId===otherUid||c.calleeId===otherUid)),total=[...vids,...auds].reduce((n,c)=>n+Number(c.duration||0),0);box.innerHTML=`<div class="sectionTitle">Dashboard · ${escapeHtml(u.name||selfUid)}</div><div class="dashGrid"><div class="dashCard"><i class="fa-solid fa-circle-user"></i><b>${p.online?'Online':'Offline'}</b><span>Current status</span></div><div class="dashCard"><i class="fa-solid fa-users"></i><b>${onlineCount}/2</b><span>Users online</span></div><div class="dashCard"><i class="fa-solid fa-comments"></i><b>${msgs}</b><span>Total messages</span></div><div class="dashCard"><i class="fa-solid fa-images"></i><b>${imgs}</b><span>Total images</span></div><div class="dashCard"><i class="fa-solid fa-video"></i><b>${vids.length}</b><span>Video calls</span></div><div class="dashCard"><i class="fa-solid fa-phone"></i><b>${auds.length}</b><span>Audio calls</span></div><div class="dashCard"><i class="fa-solid fa-clock"></i><b>${formatDuration(total)}</b><span>Total call duration</span></div><div class="dashCard"><i class="fa-solid fa-user-clock"></i><b>${last?fmtTime(last):'—'}</b><span>Last seen</span></div></div><div class="profileBigCard"><img src="${escapeHtml(u.photo||'')}"><b>${escapeHtml(u.name||selfUid)}</b><div class="row2">${escapeHtml(u.mobile||selfUid)}</div><div class="row2"><span class="livePill ${p.online?'':'off'}"><i class="fa-solid fa-circle"></i>${p.online?'Online now':'Last seen '+(last?fmtTime(last):'—')}</span></div><div class="row2"><span class="readOnlyTag">VIEW ONLY · NO WRITE CONTROLS</span></div></div><div class="sectionTitle" style="margin-top:14px">Combined Activity Timeline · Latest 40</div>${buildTimeline(selfUid,otherUid)}`}
+function buildTimeline(uid,other){let a=[];listForUser(loginEvents,uid).forEach(e=>a.push({t:eventTime(e),x:'Login',i:'fa-right-to-bracket'}));listForUser(logoutEvents,uid).forEach(e=>a.push({t:eventTime(e),x:'Logout',i:'fa-right-from-bracket'}));listForUser(presenceEvents,uid).forEach(e=>a.push({t:eventTime(e),x:e.status||e.state||'Status',i:'fa-circle-dot'}));Object.values(callHistory||{}).forEach(c=>{c=normCall(c);if((c.callerId===uid||c.calleeId===uid)&&(!other||c.callerId===other||c.calleeId===other))a.push({t:valTime(c.start),x:'Video call · '+(c.status||'recorded'),i:'fa-video'})});Object.values(audioCalls||{}).forEach(c=>{c=normCall({...c,type:'audio'});if((c.callerId===uid||c.calleeId===uid)&&(!other||c.callerId===other||c.calleeId===other))a.push({t:valTime(c.start),x:'Audio call · '+(c.status||'recorded'),i:'fa-phone'})});Object.values(messages||{}).forEach(m=>{if((m.senderId===uid||m.senderId===other)&&m.time)a.push({t:valTime(m.time),x:'Chat message',i:'fa-comments'})});a.sort((x,y)=>y.t-x.t);if(!a.length)return '<div class="empty">No activity yet</div>';return '<div class="timeline">'+a.slice(0,40).map(x=>`<div class="tlItem"><b><i class="fa-solid ${x.i}"></i> ${escapeHtml(x.x)}</b><span>${fmtTime(x.t)}</span></div>`).join('')+'</div>'}
+
+function renderSignupTab(box, selfUid){
+  box.innerHTML='<div class="sectionTitle">Signup History · Existing User Data</div>';
+  /* Signup is read directly from the existing users/{mobile} record.
+     index.html already stores name, photo, mobile and createdAt there.
+     No separate signupEvents collection is required. */
+  const u=users[selfUid];
+  if(!u){ box.innerHTML+='<div class="empty">No signup record</div>'; return; }
+  const created=u.createdAt||u.created_at||u.signupAt||0;
+  box.appendChild(evtCard(u.photo,'#2962FF','fa-user-plus',u.name||selfUid,u.mobile||selfUid,created));
+}
+function renderLoginTab(box,selfUid){box.innerHTML='<div class="sectionTitle">Login History · Newest First</div><div class="filterBar"><input type="search" placeholder="Search name / mobile" data-q><input type="date" data-f><input type="date" data-t></div><div id="list"></div>';const draw=()=>{const q=box.querySelector('[data-q]').value.toLowerCase(),f=box.querySelector('[data-f]').value,t=box.querySelector('[data-t]').value,ids=[selfUid,...Object.keys(users||{}).filter(x=>x!==selfUid)],a=[];ids.forEach(uid=>listForUser(loginEvents,uid).forEach(e=>a.push({uid,e})));a.sort((x,y)=>eventTime(y.e)-eventTime(x.e));const b=a.filter(x=>{const d=new Date(eventTime(x.e)),s=((users[x.uid]?.name||x.uid)+' '+x.uid).toLowerCase();return(!q||s.includes(q))&&(!f||d>=new Date(f+'T00:00:00'))&&(!t||d<=new Date(t+'T23:59:59'))});$('#list',box).innerHTML=b.length?b.map(x=>evtCard(users[x.uid]?.photo,'#2ecc71','fa-right-to-bracket',users[x.uid]?.name||x.uid,x.uid===selfUid?'Own':'Opposite',eventTime(x.e))).join(''):'<div class="empty">No matching login records</div>'};box.querySelectorAll('input').forEach(x=>x.oninput=draw);draw()}
+function renderLogoutTab(box,selfUid){box.innerHTML='<div class="sectionTitle">Logout History · Newest First</div><div class="filterBar"><input type="search" placeholder="Search name / mobile" data-q><input type="date" data-f><input type="date" data-t></div><div id="list"></div>';const draw=()=>{const q=box.querySelector('[data-q]').value.toLowerCase(),f=box.querySelector('[data-f]').value,t=box.querySelector('[data-t]').value,ids=[selfUid,...Object.keys(users||{}).filter(x=>x!==selfUid)],a=[];ids.forEach(uid=>listForUser(logoutEvents,uid).forEach(e=>a.push({uid,e})));a.sort((x,y)=>eventTime(y.e)-eventTime(x.e));const b=a.filter(x=>{const d=new Date(eventTime(x.e)),s=((users[x.uid]?.name||x.uid)+' '+x.uid).toLowerCase();return(!q||s.includes(q))&&(!f||d>=new Date(f+'T00:00:00'))&&(!t||d<=new Date(t+'T23:59:59'))});$('#list',box).innerHTML=b.length?b.map(x=>evtCard(users[x.uid]?.photo,'#e74c3c','fa-right-from-bracket',users[x.uid]?.name||x.uid,x.uid===selfUid?'Own':'Opposite',eventTime(x.e))).join(''):'<div class="empty">No matching logout records</div>'};box.querySelectorAll('input').forEach(x=>x.oninput=draw);draw()}
+function renderOnlineTab(box,selfUid){box.innerHTML='<div class="sectionTitle">Online / Offline History · Newest First</div><div class="filterBar"><input type="search" placeholder="Search status" data-q><input type="date" data-f><input type="date" data-t></div><div id="list"></div>';const draw=()=>{const q=box.querySelector('[data-q]').value.toLowerCase(),f=box.querySelector('[data-f]').value,t=box.querySelector('[data-t]').value,a=listForUser(presenceEvents,selfUid).filter(e=>e&&(e.status||e.state)).sort((x,y)=>eventTime(y)-eventTime(x)).filter(e=>{const d=new Date(eventTime(e)),s=(e.status||e.state||'').toLowerCase();return(!q||s.includes(q))&&(!f||d>=new Date(f+'T00:00:00'))&&(!t||d<=new Date(t+'T23:59:59'))});$('#list',box).innerHTML=a.length?a.map(e=>{const st=e.status||e.state;return evtCard(users[selfUid]?.photo,st==='online'?'#2ecc71':'#e74c3c',st==='online'?'fa-circle-dot':'fa-circle',users[selfUid]?.name||selfUid,st==='online'?'Online':'Offline / Last seen',eventTime(e))}).join(''):'<div class="empty">No matching status records</div>'};box.querySelectorAll('input').forEach(x=>x.oninput=draw);draw()}
+
+function renderChatTab(box,selfUid,otherUid){box.innerHTML='<div class="sectionTitle">Full Chat · Newest First</div><div class="filterBar"><input type="search" placeholder="Search chat text / sender" data-q><input type="date" data-f><input type="date" data-t></div><div id="chatList"></div>';const draw=()=>{const q=box.querySelector('[data-q]').value.toLowerCase(),f=box.querySelector('[data-f]').value,t=box.querySelector('[data-t]').value,a=Object.entries(messages||{}).map(([id,m])=>({id,...m})).filter(m=>m.senderId===selfUid||m.senderId===otherUid).sort((x,y)=>valTime(y.time)-valTime(x.time)).filter(m=>{const d=new Date(valTime(m.time)),s=((m.text||m.title||'')+' '+(users[m.senderId]?.name||m.senderId)).toLowerCase();return(!q||s.includes(q))&&(!f||d>=new Date(f+'T00:00:00'))&&(!t||d<=new Date(t+'T23:59:59'))}),out=$('#chatList',box);out.innerHTML='';if(!a.length){out.innerHTML='<div class="empty">No matching messages</div>';return}a.forEach(m=>{const side=m.senderId===selfUid?'right':'left',u=users[m.senderId]||{},row=document.createElement('div');row.className='chatRow '+side;const avt=document.createElement('img');avt.className='avt';avt.src=u.photo||'';const bub=document.createElement('div');bub.className='chatBub';bub.innerHTML=(m.img?`<img src="${m.img}">`:escapeHtml(m.text||m.title||''))+`<div class="chatMeta">${escapeHtml(u.name||m.senderId)} · ${fmtTime(m.time)}${m.edited?' · Edited':''}${m.everyone?' · Deleted-Everyone':''}</div>`;bub.querySelectorAll('img').forEach(im=>im.onclick=()=>openImgViewer(im.src));row.append(avt,bub);out.appendChild(row)})};box.querySelectorAll('input').forEach(x=>x.oninput=draw);draw()}
+
+function renderCallTab(box,selfUid,otherUid,type){box.innerHTML=`<div class="sectionTitle">${type==='video'?'Video':'Audio'} Call History · Newest First</div><div class="filterBar"><input type="search" placeholder="Search caller / receiver" data-call-search><select data-call-dir><option value="all">All</option><option value="out">Outgoing</option><option value="in">Incoming</option></select><input type="date" data-call-from><input type="date" data-call-to></div><div id="callList"></div>`;const draw=()=>{let all={...callHistory};if(type==='audio')Object.entries(audioCalls||{}).forEach(([id,c])=>{if(!all[id])all[id]={...c,type:'audio'}});let list=Object.entries(all).map(([id,c])=>({id,...normCall(c)})).filter(c=>(c.type===type||(type==='audio'&&!c.type))&&(c.callerId===selfUid||c.calleeId===selfUid)&&(!otherUid||c.callerId===otherUid||c.calleeId===otherUid)).sort((a,b)=>Number(b.start||0)-Number(a.start||0));const q=box.querySelector('[data-call-search]').value.toLowerCase(),dir=box.querySelector('[data-call-dir]').value,from=box.querySelector('[data-call-from]').value,to=box.querySelector('[data-call-to]').value;list=list.filter(c=>{const ca=users[c.callerId]||{},ce=users[c.calleeId]||{},txt=((ca.name||c.callerId)+' '+(ce.name||c.calleeId)).toLowerCase(),d=new Date(Number(c.start||0));return(!q||txt.includes(q))&&(dir==='all'||dir==='out'&&c.callerId===selfUid||dir==='in'&&c.calleeId===selfUid)&&(!from||d>=new Date(from+'T00:00:00'))&&(!to||d<=new Date(to+'T23:59:59'))});const out=$('#callList',box);out.innerHTML='';if(!list.length){out.innerHTML=`<div class="empty">No ${type} calls found</div>`;return}list.forEach(c=>{const outg=c.callerId===selfUid,ca=users[c.callerId]||{},ce=users[c.calleeId]||{},card=document.createElement('div');card.className='evtCard';card.innerHTML=`<div class="ic" style="background:${outg?'#2962FF':'#2ecc71'}"><i class="fa-solid ${type==='video'?'fa-video':'fa-phone'}"></i></div><div class="txt"><b>${outg?'Own → Opposite':'Opposite → Own'}</b><span>${escapeHtml(ca.name||c.callerId)} → ${escapeHtml(ce.name||c.calleeId)} · ${escapeHtml(c.status||'recorded')}</span></div><div class="time">${formatDuration(c.duration)}<br>${fmtTime(c.start)}</div>`;card.onclick=()=>openModal(`<h3>${type==='video'?'Video':'Audio'} Call Details</h3><p><b>Direction:</b> ${outg?'Own → Opposite':'Opposite → Own'}<br><b>Caller:</b> ${escapeHtml(ca.name||c.callerId)}<br><b>Receiver:</b> ${escapeHtml(ce.name||c.calleeId)}<br><b>Status:</b> ${escapeHtml(c.status||'recorded')}<br><b>Start:</b> ${fmtTime(c.start)}<br><b>End:</b> ${fmtTime(c.end)}<br><b>Duration:</b> ${formatDuration(c.duration)}</p><div class="row"><button class="btnPrimary" onclick="document.getElementById('modalRoot').innerHTML=''">Close</button></div>`);out.appendChild(card)})};box.querySelectorAll('input,select').forEach(x=>x.oninput=draw);draw()}
+
+function renderProfileTab(box, selfUid){
+  box.innerHTML='<div class="sectionTitle">Profile Details</div>';
+  const u=users[selfUid]||{}; const p=presenceAll[selfUid];
+  const statusTxt = p&&p.online ? 'Online' : (lastSeenFor(selfUid)?'Last seen '+fmtTime(lastSeenFor(selfUid)):'No last-seen data');
+  const card=document.createElement('div'); card.className='profileBigCard';
+  card.innerHTML=`<img src="${u.photo||''}"><b>${escapeHtml(u.name||selfUid)}</b><div class="row2"><i class="fa-solid fa-phone"></i> ${escapeHtml(u.mobile||selfUid)}</div><div class="row2">${statusTxt}</div>`;
+  box.appendChild(card);
+}
+function renderImagesTab(box,selfUid){box.innerHTML='<div class="sectionTitle">Images Sent · Newest First</div><div class="filterBar"><input type="search" placeholder="Search date / sender" data-q><input type="date" data-f><input type="date" data-t></div><div class="galGrid" id="galGrid"></div>';const grid=$('#galGrid',box),u=users[selfUid]||{};const draw=()=>{const q=box.querySelector('[data-q]').value.toLowerCase(),f=box.querySelector('[data-f]').value,t=box.querySelector('[data-t]').value,a=Object.values(messages||{}).filter(m=>m.senderId===selfUid&&m.img).sort((x,y)=>(y.time||0)-(x.time||0)).filter(m=>{const d=new Date(Number(m.time||0)),s=(u.name||selfUid)+' '+fmtTime(m.time);return(!q||s.toLowerCase().includes(q))&&(!f||d>=new Date(f+'T00:00:00'))&&(!t||d<=new Date(t+'T23:59:59'))});grid.innerHTML='';if(!a.length){grid.innerHTML='<div class="empty" style="grid-column:1/-1">No matching images</div>';return}a.forEach(m=>{const cell=document.createElement('div');cell.className='cell';cell.innerHTML=`<img src="${m.img}"><div class="cap">${escapeHtml(u.name||selfUid)} · ${fmtTime(m.time)}</div>`;cell.querySelector('img').onclick=()=>openImgViewer(m.img);grid.appendChild(cell)})};box.querySelectorAll('input').forEach(x=>x.oninput=draw);draw()}
+
+document.addEventListener('visibilitychange',()=>{if(document.hidden)clearTimeout(adminSessionTimer);else if(sessionStorage.getItem('hd_admin_session')==='1')startAdminSession()});
+
+</script>
+</body>
+</html>
